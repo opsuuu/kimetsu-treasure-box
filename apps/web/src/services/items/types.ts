@@ -20,4 +20,6 @@ export type PageCursor = {
 export type ItemsPage = {
   items: ItemDetail[];
   nextCursor: PageCursor | null;
+  /** 符合條件的總筆數；只有第一頁會查，之後的頁為 null */
+  total: number | null;
 };
