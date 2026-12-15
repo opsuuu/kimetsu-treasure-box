@@ -7,7 +7,7 @@ import {
   type QueryKey,
 } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
-import { ErrorState, EmptyState, Header } from '@/components';
+import { Header } from '@/components';
 import PageFooter from '@/components/PageFooter';
 import { useCategories } from '@/hooks';
 import {
@@ -22,6 +22,7 @@ import { isCharacterFilter, type CharacterFilter } from './characters';
 import { FilterBar } from './components/FilterBar';
 import { ItemCard } from './components/ItemCard';
 import { ItemCardSkeleton } from './components/ItemCardSkeleton';
+import { ItemsStatus } from './components/ItemsStatus';
 import { ItemsTitle } from './components/ItemsTitle';
 
 type CategoryFilter = 'all' | string;
@@ -48,6 +49,19 @@ export default function ItemsPage() {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       key === 'all' ? next.delete('character') : next.set('character', key);
+      return next;
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // 空狀態的「看全部周邊」：搜尋、角色、類別全部清掉，任何組合下按了都一定回到全部周邊
+  const handleShowAll = () => {
+    setCueCharacterSwitch(false);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('search');
+      next.delete('character');
+      next.delete('category');
       return next;
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -115,12 +129,16 @@ export default function ItemsPage() {
     data,
     isLoading: pageLoading,
     isError: pageError,
+    isFetching,
+    refetch,
     isFetchingNextPage,
     fetchNextPage,
     hasNextPage,
   } = isSearchMode ? searchQueryResult : browseQuery;
 
   const isInitialLoading = isSearchMode ? pageLoading : idsLoading || pageLoading;
+  // 失敗後按「重新載入」時 isLoading 不會變回 true，要另外看 isFetching 才能顯示骨架
+  const showSkeleton = isInitialLoading || (pageError && isFetching);
   const items = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data?.pages]);
   const total = data?.pages[0]?.total ?? null;
 
@@ -200,21 +218,29 @@ export default function ItemsPage() {
 
       {/* 商品列表 */}
       <div className='mx-auto max-w-300 px-4 pt-5 pb-14 md:px-12 md:pt-10 md:pb-24'>
-        {isInitialLoading ? (
+        {showSkeleton ? (
           <div className={GRID_CLASS}>
             {Array.from({ length: PAGE_SIZE }).map((_, i) => (
               <ItemCardSkeleton key={i} index={i} />
             ))}
           </div>
         ) : pageError ? (
-          <ErrorState />
+          <ItemsStatus
+            variant='error'
+            message='周邊載入失敗了'
+            hint='請確認網路連線後再試一次'
+            actionLabel='重新載入'
+            onAction={() => refetch()}
+          />
         ) : items.length === 0 ? (
-          <EmptyState
+          <ItemsStatus
+            variant='empty'
             message={
-              isSearchMode
-                ? `找不到「${searchQuery}」相關的周邊呢…`
-                : '目前還沒有相關的周邊呢…再去其他地方逛逛吧 🦋'
+              isSearchMode ? `找不到「${searchQuery}」相關的周邊呢⋯` : '目前還沒有這一類的周邊呢⋯'
             }
+            hint={isSearchMode ? '換個關鍵字，或回到全部周邊看看' : '換個類別，或回到全部周邊看看'}
+            actionLabel='看全部周邊'
+            onAction={handleShowAll}
           />
         ) : (
           <>

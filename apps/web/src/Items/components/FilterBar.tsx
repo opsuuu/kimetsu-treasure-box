@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ChevronDown, Minus, Plus } from 'lucide-react';
-import { ErrorState, LoadingState } from '@/components';
 import { useHideOnScroll } from '@/hooks';
 import type { Category } from '@/services/categories';
 import type { CharacterFilter } from '../characters';
@@ -126,10 +125,10 @@ function DesktopFilterBar({
 
         <div className='flex items-baseline gap-7 border-t border-line/55 pt-1.5'>
           <span className={`${FIELD_LABEL} w-14`}>類型</span>
-          {categoriesLoading ? (
-            <LoadingState message='類別載入中' />
-          ) : categoriesError ? (
-            <ErrorState message='類別載入失敗' />
+          {categoriesLoading || categoriesError ? (
+            <span className='py-2 font-mincho text-[13px] tracking-[.14em] text-ink-3'>
+              {categoriesError ? '類別載入失敗' : '類別載入中⋯'}
+            </span>
           ) : (
             <div className='flex flex-wrap gap-x-6.5'>
               <CategoryTab
