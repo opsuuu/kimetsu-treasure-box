@@ -10,7 +10,7 @@ import { CharacterButtons } from './CharacterButtons';
 const VISIBLE_CATEGORY_COUNT = 10;
 
 const STICKY =
-  'sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface';
+  'sticky top-[calc(3.75rem+env(safe-area-inset-top))] md:top-[calc(4.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface';
 const FIELD_LABEL = 'shrink-0 text-[11px] tracking-[.2em] text-ink-3';
 
 type FilterBarProps = {

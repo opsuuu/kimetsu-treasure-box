@@ -8,9 +8,16 @@ interface SearchModalProps {
   onClose: () => void;
 }
 
+const SUGGESTIONS = ['冨岡義勇', '胡蝶しのぶ', '誕生日', '明治村', 'アクリルスタンド'];
+
+/**
+ * 全螢幕搜尋。用原生 <dialog> 的 showModal()：背後的頁面會變成 inert（點不到、Tab 不到），
+ * Esc 會觸發 close 事件，關閉後瀏覽器把焦點還給開啟前的元素（Header 的搜尋按鈕）。
+ */
 export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [prevOpen, setPrevOpen] = useState(isOpen);
 
@@ -21,74 +28,88 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   }
 
   useEffect(() => {
-    if (!isOpen) return;
-    const timer = setTimeout(() => inputRef.current?.focus(), 50);
-    return () => clearTimeout(timer);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!isOpen) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    if (!dialog.open) dialog.showModal();
+    inputRef.current?.focus();
+    // dialog 不會擋住背後頁面的捲動（iOS 在搜尋層上滑動會捲到後面），開著時鎖住 <html>
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = prevOverflow;
+    };
   }, [isOpen]);
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
-  }, [onClose]);
-
-  const handleSubmit = () => {
-    const q = query.trim();
+  const search = (keyword: string) => {
+    const q = keyword.trim();
     if (!q) return;
     navigate(`${ROUTES.ITEMS}?search=${encodeURIComponent(q)}`);
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className='fixed inset-0 z-100 bg-washi/96 backdrop-blur-sm'
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <dialog
+      ref={dialogRef}
+      aria-label='搜尋商品'
+      onClose={onClose}
+      className='fixed inset-0 m-0 size-full max-h-none max-w-none bg-surface p-0 font-sans text-ink-1 backdrop:bg-transparent'
     >
-      <div className='max-w-140 mx-auto px-8 pt-32'>
-        {/* 關閉按鈕 */}
-        <button
-          onClick={onClose}
-          aria-label='關閉搜尋'
-          className='absolute top-5 right-8 text-ink-dim hover:text-ink transition-colors cursor-pointer'
+      <button
+        type='button'
+        onClick={onClose}
+        aria-label='關閉搜尋'
+        className='absolute top-[calc(.5rem+env(safe-area-inset-top))] right-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-line/45 hover:text-ink-1 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink-1'
+      >
+        <X size={20} strokeWidth={1.4} />
+      </button>
+
+      <div className='mx-auto max-w-160 px-6 pt-[calc(5.5rem+env(safe-area-inset-top))]'>
+        <form
+          role='search'
+          onSubmit={(e) => {
+            e.preventDefault();
+            search(query);
+          }}
         >
-          <X size={18} />
-        </button>
+          {/* 只有底線的輸入框；focus 時底線換成標示色 */}
+          <label className='flex items-center gap-3 border-b border-ink-2 py-2.5 transition-colors focus-within:border-mark'>
+            <Search size={20} strokeWidth={1.4} className='shrink-0 text-ink-2' />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              enterKeyHint='search'
+              aria-label='商品名稱'
+              placeholder='輸入商品名稱（日文或中文）'
+              className='min-w-0 flex-1 bg-transparent font-mincho text-[19px] tracking-[.1em] text-ink-1 caret-mark outline-none placeholder:text-[15px] placeholder:tracking-[.12em] placeholder:text-ink-3'
+            />
+          </label>
+        </form>
+        <p className='mt-2.5 text-[11px] tracking-[.15em] text-ink-3'>輸入後按 Enter 搜尋</p>
 
-        {/* 搜尋輸入框 */}
-        <div className='flex items-center gap-3 border-b border-gold/40 pb-3'>
-          <Search size={15} className='text-gold-dim shrink-0' />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleSubmit();
-            }}
-            placeholder='搜尋日文或中文品名⋯'
-            className='flex-1 bg-transparent text-ink font-mincho text-[1rem] md:text-[0.9rem] tracking-[0.15em] placeholder:text-ink-faint outline-none'
-          />
-          {query && (
-            <button
-              onClick={() => setQuery('')}
-              aria-label='清除'
-              className='text-ink-faint hover:text-ink-dim transition-colors cursor-pointer'
-            >
-              <X size={13} />
-            </button>
-          )}
-        </div>
-
-        {/* 提示文字 */}
-        <p className='mt-4 text-center text-[0.55rem] tracking-[0.35em] text-ink-faint font-sans'>
-          {query.trim() ? '按 Enter 搜尋' : '請輸入品名關鍵字'}
+        {/* 建議關鍵字：點了直接搜尋 */}
+        <p id='search-suggestions' className='mt-7 mb-1.5 text-[11px] tracking-[.25em] text-ink-3'>
+          試試看
         </p>
+        <ul aria-labelledby='search-suggestions' className='flex flex-wrap gap-x-5.5'>
+          {SUGGESTIONS.map((keyword) => (
+            <li key={keyword}>
+              <button
+                type='button'
+                onClick={() => search(keyword)}
+                className='min-h-10 cursor-pointer text-[14px] text-ink-2 underline decoration-line underline-offset-6 transition-colors hover:text-ink-1 hover:decoration-mark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
+              >
+                {keyword}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+    </dialog>
   );
 }

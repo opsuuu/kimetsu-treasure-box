@@ -153,7 +153,7 @@ export default function ItemsPage() {
 
       {isSearchMode ? (
         /* 搜尋狀態列：搜尋條件、總數、清除 */
-        <div className='sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface'>
+        <div className='sticky top-[calc(3.75rem+env(safe-area-inset-top))] md:top-[calc(4.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface'>
           <div className='mx-auto flex min-w-0 max-w-300 items-center gap-3 py-1 pr-3 pl-5 md:py-2 md:pr-10 md:pl-12'>
             <Search size={14} strokeWidth={1.4} className='shrink-0 text-ink-3' />
             <span className='min-w-0 truncate font-mincho text-[15px] tracking-[.14em] text-ink-1'>
