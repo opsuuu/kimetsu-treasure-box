@@ -1,0 +1,51 @@
+import { FULL_NAME, INK_CLASS, type CharacterFilter } from '../characters';
+import { CharacterSeal } from './CharacterSeal';
+import { TitleWash } from './TitleWash';
+
+/* 文字可能疊在暈染上，用底色的柔光墊一層確保可讀；多層陰影沒有對應的內建 class */
+const HALO =
+  '[text-shadow:0_0_2px_var(--color-surface),0_0_6px_var(--color-surface),0_0_10px_var(--color-surface)]';
+
+/**
+ * 列表頁標題區：標題（類別名稱或「全部周邊」）、選了角色時的角色行、右側總件數。
+ * total 為 null 代表還不知道（載入中或查詢失敗）。
+ */
+export function ItemsTitle({
+  title,
+  character,
+  total,
+  loading,
+}: {
+  title: string;
+  character: CharacterFilter;
+  total: number | null;
+  loading: boolean;
+}) {
+  return (
+    <div className='relative isolate mx-auto max-w-300'>
+      {/* 切換角色時重新掛載，暈染跟著重新暈開 */}
+      <TitleWash key={character} character={character} />
+
+      <div className='relative z-1 flex items-center justify-between gap-4 px-5 pt-9 pb-8 md:px-12 md:pt-16 md:pb-13'>
+        <div className='min-w-0'>
+          <h1 className='m-0 font-mincho text-[22px] leading-[1.4] font-medium tracking-[.28em] text-ink-1 md:text-[30px]'>
+            {title}
+          </h1>
+          {character !== 'all' && (
+            <p
+              className={`mt-2 flex items-center gap-1.5 font-mincho text-[12px] tracking-[.3em] ${INK_CLASS[character]} ${HALO}`}
+            >
+              <CharacterSeal character={character} className='size-4 shrink-0' />
+              {FULL_NAME[character]}
+            </p>
+          )}
+        </div>
+        <span
+          className={`shrink-0 text-[12px] tracking-[.18em] whitespace-nowrap text-ink-3 tabular-nums ${HALO}`}
+        >
+          {loading ? '—' : total !== null && `${total.toLocaleString()} 件`}
+        </span>
+      </div>
+    </div>
+  );
+}

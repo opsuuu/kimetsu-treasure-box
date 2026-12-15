@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo, useCallback, useState } from 'react';
+import { useEffect, useMemo, useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   useQuery,
@@ -7,7 +7,7 @@ import {
   type QueryKey,
 } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
-import { WasujiHeading, LoadingState, ErrorState, EmptyState, Header } from '@/components';
+import { ErrorState, EmptyState, Header } from '@/components';
 import PageFooter from '@/components/PageFooter';
 import { useCategories } from '@/hooks';
 import {
@@ -18,29 +18,33 @@ import {
   type ItemsPage,
   type PageCursor,
 } from '@/services/items';
+import { isCharacterFilter, type CharacterFilter } from './characters';
+import { FilterBar } from './components/FilterBar';
 import { ItemCard } from './components/ItemCard';
 import { ItemCardSkeleton } from './components/ItemCardSkeleton';
+import { ItemsTitle } from './components/ItemsTitle';
 
-type CharacterFilter = 'all' | 'giyu' | 'shinobu' | 'both';
 type CategoryFilter = 'all' | string;
 
-const CHARACTER_FILTERS: { key: CharacterFilter; label: string }[] = [
-  { key: 'all', label: '全部' },
-  { key: 'giyu', label: '義勇' },
-  { key: 'shinobu', label: '忍' },
-  { key: 'both', label: '共同' },
-];
+/* 欄數依寬度固定：<360 1 欄、360 起 2 欄、600 起 3 欄、1024 起 4 欄、1280 起 5 欄 */
+const GRID_CLASS =
+  'grid grid-cols-1 gap-x-3 gap-y-5 min-[360px]:grid-cols-2 min-[600px]:grid-cols-3 min-[600px]:gap-x-5 min-[600px]:gap-y-7 lg:grid-cols-4 lg:gap-x-7 lg:gap-y-10 xl:grid-cols-5';
 
 export default function ItemsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = searchParams.get('search') ?? '';
   const isSearchMode = searchQuery.length > 0;
 
-  const characterFilter = (searchParams.get('character') ?? 'all') as CharacterFilter;
+  const characterParam = searchParams.get('character') ?? 'all';
+  const characterFilter: CharacterFilter = isCharacterFilter(characterParam)
+    ? characterParam
+    : 'all';
   const categoryFilter = searchParams.get('category') ?? 'all';
-  const activeCategoryRef = useRef<HTMLButtonElement>(null);
+  // 由切換角色帶出的列表，角色印要依序動一次；直接開網址或切換類別時不動
+  const [cueCharacterSwitch, setCueCharacterSwitch] = useState(false);
 
   const handleCharacterFilter = (key: CharacterFilter) => {
+    setCueCharacterSwitch(true);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       key === 'all' ? next.delete('character') : next.set('character', key);
@@ -50,6 +54,7 @@ export default function ItemsPage() {
   };
 
   const handleCategoryFilter = (key: CategoryFilter) => {
+    setCueCharacterSwitch(false);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       key === 'all' ? next.delete('category') : next.set('category', key);
@@ -117,6 +122,7 @@ export default function ItemsPage() {
 
   const isInitialLoading = isSearchMode ? pageLoading : idsLoading || pageLoading;
   const items = useMemo(() => data?.pages.flatMap((p) => p.items) ?? [], [data?.pages]);
+  const total = data?.pages[0]?.total ?? null;
 
   // IntersectionObserver 只在進出範圍的那一刻通知；上一頁載完時 sentinel 可能仍在範圍內，
   // 不能只在通知當下決定要不要抓下一頁
@@ -141,124 +147,61 @@ export default function ItemsPage() {
     }
   }, [isSentinelVisible, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  // 類別 filter 切換時，捲動 active tab 到可視範圍
-  useEffect(() => {
-    if (!categoriesLoading && categoryFilter !== 'all' && activeCategoryRef.current) {
-      activeCategoryRef.current.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'center',
-      });
-    }
-  }, [categoriesLoading, categoryFilter]);
-
   return (
-    <div className='bg-washi text-ink font-mincho min-h-screen'>
+    <div className='min-h-screen bg-surface font-mincho text-ink-1'>
       <Header />
 
-      {/* 標題 */}
-      <div className='max-w-300 mx-auto pt-10 pb-8 px-8'>
-        <WasujiHeading title='弐' label='周邊圖鑑' />
-      </div>
-
-      {/* 篩選列 / 搜尋狀態列 */}
-      <div className='sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 bg-washi/92 backdrop-blur-sm border-y border-gold/15'>
-        <div className='max-w-300 mx-auto px-8 py-3'>
-          {isSearchMode ? (
-            /* 搜尋模式：顯示目前搜尋條件 + 清除按鈕 */
-            <div className='flex flex-col gap-1'>
-              <div className='flex items-center gap-2.5'>
-                <Search size={12} className='text-gold-dim shrink-0' />
-                <span className='text-[0.72rem] font-mincho tracking-widest text-ink truncate'>
-                  「{searchQuery}」的搜尋結果
-                </span>
-                <button
-                  onClick={() =>
-                    setSearchParams((prev) => {
-                      const next = new URLSearchParams(prev);
-                      next.delete('search');
-                      return next;
-                    })
-                  }
-                  className='ml-auto shrink-0 flex items-center gap-1.5 text-[0.6rem] tracking-[0.2em] text-ink-faint hover:text-ink font-sans transition-colors cursor-pointer'
-                >
-                  清除
-                  <X size={11} />
-                </button>
-              </div>
-              <span className='pl-5.5 text-[0.58rem] text-ink-faint tracking-[0.25em] font-sans'>
-                {isInitialLoading ? '—' : `共 ${items.length} 件`}
-              </span>
-            </div>
-          ) : (
-            /* 瀏覽模式：角色 + 類別篩選 */
-            <div className='flex flex-col gap-2'>
-              {/* 角色篩選 */}
-              <div className='flex items-center gap-2'>
-                <div className='flex items-center gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden'>
-                  {CHARACTER_FILTERS.map(({ key, label }) => (
-                    <button
-                      key={key}
-                      onClick={() => handleCharacterFilter(key)}
-                      className={`shrink-0 whitespace-nowrap px-4 py-2 sm:py-1 text-[0.8rem] sm:text-[0.68rem] tracking-[0.25em] border transition-colors duration-150 font-mincho cursor-pointer ${
-                        characterFilter === key
-                          ? 'border-gold/55 text-gold bg-[rgba(201,168,76,0.1)]'
-                          : 'border-gold/20 text-ink-dim hover:border-gold/40 hover:text-ink'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <span className='shrink-0 ml-auto text-[0.6rem] text-ink-faint tracking-[0.25em] font-sans'>
-                  {isInitialLoading ? '—' : `${items.length} 件`}
-                </span>
-              </div>
-
-              {/* 類別篩選（橫向捲動） */}
-              <div className='flex items-center gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden'>
-                {categoriesLoading ? (
-                  <LoadingState message='類別載入中' />
-                ) : categoriesError ? (
-                  <ErrorState message='類別載入失敗' />
-                ) : (
-                  <>
-                    <button
-                      onClick={() => handleCategoryFilter('all')}
-                      className={`shrink-0 px-3 py-1.5 sm:py-0.5 text-[0.75rem] sm:text-[0.58rem] tracking-[0.2em] border transition-colors duration-150 font-mincho cursor-pointer ${
-                        categoryFilter === 'all'
-                          ? 'border-gold/55 text-gold-dim bg-[rgba(201,168,76,0.08)]'
-                          : 'border-gold/15 text-ink-faint hover:border-gold/30 hover:text-ink-dim'
-                      }`}
-                    >
-                      全部類別
-                    </button>
-                    {categories.map(({ key, name_tw }) => (
-                      <button
-                        key={key}
-                        ref={key === categoryFilter ? activeCategoryRef : null}
-                        onClick={() => handleCategoryFilter(key)}
-                        className={`shrink-0 px-3 py-1.5 sm:py-0.5 text-[0.75rem] sm:text-[0.58rem] tracking-[0.2em] border transition-colors duration-150 font-mincho cursor-pointer ${
-                          categoryFilter === key
-                            ? 'border-gold/55 text-gold-dim bg-[rgba(201,168,76,0.08)]'
-                            : 'border-gold/15 text-ink-faint hover:border-gold/30 hover:text-ink-dim'
-                        }`}
-                      >
-                        {name_tw}
-                      </button>
-                    ))}
-                  </>
-                )}
-              </div>
-            </div>
-          )}
+      {isSearchMode ? (
+        /* 搜尋狀態列：搜尋條件、總數、清除 */
+        <div className='sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface'>
+          <div className='mx-auto flex min-w-0 max-w-300 items-center gap-3 py-1 pr-3 pl-5 md:py-2 md:pr-10 md:pl-12'>
+            <Search size={14} strokeWidth={1.4} className='shrink-0 text-ink-3' />
+            <span className='min-w-0 truncate font-mincho text-[15px] tracking-[.14em] text-ink-1'>
+              「{searchQuery}」的搜尋結果
+            </span>
+            <span className='shrink-0 font-sans text-[12px] tracking-[.15em] whitespace-nowrap text-ink-3 tabular-nums'>
+              {isInitialLoading ? '—' : total !== null && `${total.toLocaleString()} 件`}
+            </span>
+            <button
+              type='button'
+              onClick={() =>
+                setSearchParams((prev) => {
+                  const next = new URLSearchParams(prev);
+                  next.delete('search');
+                  return next;
+                })
+              }
+              className='ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 px-2 font-sans text-[12px] tracking-[.15em] text-ink-2 transition-colors hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
+            >
+              清除
+              <X size={14} strokeWidth={1.4} />
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <>
+          <ItemsTitle
+            title={categories.find(({ key }) => key === categoryFilter)?.name_tw ?? '全部周邊'}
+            character={characterFilter}
+            total={total}
+            loading={isInitialLoading}
+          />
+          <FilterBar
+            character={characterFilter}
+            onCharacterChange={handleCharacterFilter}
+            category={categoryFilter}
+            onCategoryChange={handleCategoryFilter}
+            categories={categories}
+            categoriesLoading={categoriesLoading}
+            categoriesError={categoriesError}
+          />
+        </>
+      )}
 
       {/* 商品列表 */}
-      <div className='px-8 py-10 max-w-300 mx-auto'>
+      <div className='mx-auto max-w-300 px-4 pt-5 pb-14 md:px-12 md:pt-10 md:pb-24'>
         {isInitialLoading ? (
-          <div className='grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4'>
+          <div className={GRID_CLASS}>
             {Array.from({ length: PAGE_SIZE }).map((_, i) => (
               <ItemCardSkeleton key={i} index={i} />
             ))}
@@ -275,9 +218,14 @@ export default function ItemsPage() {
           />
         ) : (
           <>
-            <div className='grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4'>
-              {items.map((item) => (
-                <ItemCard key={item.id} item={item} />
+            {/* 切換角色時重新掛載，即使資料來自快取，角色印的 cue 也會重播 */}
+            <div key={characterFilter} className={GRID_CLASS}>
+              {items.map((item, i) => (
+                <ItemCard
+                  key={item.id}
+                  item={item}
+                  cueIndex={cueCharacterSwitch && i < PAGE_SIZE ? i : undefined}
+                />
               ))}
               {isFetchingNextPage &&
                 Array.from({ length: PAGE_SIZE }).map((_, i) => (

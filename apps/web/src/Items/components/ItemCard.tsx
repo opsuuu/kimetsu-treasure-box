@@ -2,19 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import type { ItemDetail } from '@/services/items';
 import { ROUTES } from '@/routers/paths';
+import { INK_CLASS, SHORT_NAME } from '../characters';
 import { CharacterSeal, type SealCharacter } from './CharacterSeal';
 
-const SHORT_NAME: Record<SealCharacter, string> = {
-  giyu: '義勇',
-  shinobu: '忍',
-  both: '義忍',
-};
-
-const INK_CLASS: Record<SealCharacter, string> = {
-  giyu: 'text-giyu-ink',
-  shinobu: 'text-shinobu-ink',
-  both: 'text-both-ink',
-};
+/* 切換角色時角色印依序動：等標題暈染開始暈開後才輪到第一張，之後每張晚一點 */
+const CUE_START_MS = 450;
+const CUE_STEP_MS = 80;
 
 function getSealCharacter(slugs: string[]): SealCharacter | null {
   const hasGiyu = slugs.includes('giyu');
@@ -25,7 +18,8 @@ function getSealCharacter(slugs: string[]): SealCharacter | null {
   return null;
 }
 
-export function ItemCard({ item }: { item: ItemDetail }) {
+/** cueIndex：有給時，角色印在掛載後依這個順序播一次切換角色的提示動態 */
+export function ItemCard({ item, cueIndex }: { item: ItemDetail; cueIndex?: number }) {
   const [imageFailed, setImageFailed] = useState(false);
   const categoryLabel = item.categories?.name_tw ?? '';
   const characters = item.item_characters.map((ic) => ic.characters).filter((c) => c !== null);
@@ -65,7 +59,13 @@ export function ItemCard({ item }: { item: ItemDetail }) {
               className={`ml-auto inline-flex shrink-0 items-center gap-1 font-mincho text-[11px] tracking-[.12em] ${INK_CLASS[sealCharacter]}`}
               title={characterNames}
             >
-              <CharacterSeal character={sealCharacter} className='size-4 shrink-0' />
+              <CharacterSeal
+                character={sealCharacter}
+                className='size-4 shrink-0'
+                cueDelayMs={
+                  cueIndex === undefined ? undefined : CUE_START_MS + cueIndex * CUE_STEP_MS
+                }
+              />
               {SHORT_NAME[sealCharacter]}
             </span>
           )}
