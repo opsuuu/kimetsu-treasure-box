@@ -194,7 +194,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Geist Variable', sans-serif;
+  /* Geist 只有拉丁字，中文依序交給 macOS／iOS、Android／Linux、Windows 的系統字型 */
+  --font-sans: 'Geist Variable', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
   --font-mincho: 'Hiragino Mincho Pro', 'Yu Mincho', 'Noto Serif JP', serif;
 
   /* ── Project color palette ── */
