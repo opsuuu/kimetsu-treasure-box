@@ -1,10 +1,11 @@
 export default function PageFooter() {
   return (
-    <footer className='max-w-300 mx-auto px-8 pb-6'>
-      <div className='h-px bg-[linear-gradient(to_right,transparent,var(--color-gold-dim),transparent)] opacity-30 mb-3' />
-      <div className='text-center text-[0.5rem] tracking-[0.4em] text-ink-faint'>
-        義忍同好製作委員會
-      </div>
+    <footer className='mx-auto max-w-300 px-5 pt-6 pb-[calc(2.5rem+env(safe-area-inset-bottom))] text-center md:px-12 md:pt-10 md:pb-[calc(4rem+env(safe-area-inset-bottom))]'>
+      <div className='mb-7 h-px bg-line/80' />
+      <p className='font-mincho text-[12px] tracking-[.3em] text-ink-2'>義忍同好製作委員會</p>
+      <p className='mt-2.5 font-sans text-[11px] tracking-[.1em] text-balance text-ink-3'>
+        非官方粉絲創作網站，作品版權屬集英社／吾峠呼世晴所有
+      </p>
     </footer>
   );
 }

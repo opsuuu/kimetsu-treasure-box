@@ -24,6 +24,13 @@ const toCursor = (item: Item): PageCursor => ({
 });
 
 /**
+ * 總數只在第一頁查：之後的頁帶 cursor 條件，count 會變成「cursor 之後剩幾筆」而不是總數。
+ * count 由 PostgREST 從 content-range header 回傳，不受 limit 影響。
+ */
+const totalCountOption = (cursor: PageCursor | null): { count: 'exact' } | undefined =>
+  cursor === null ? { count: 'exact' } : undefined;
+
+/**
  * 依角色篩選取得 item IDs（用於 infinite query 的前置查詢）
  * 回傳 null 代表不需過濾（all）
  */
@@ -77,7 +84,10 @@ export const fetchItemsPage = async ({
 
   let query = supabase
     .from('items')
-    .select(`*, item_characters(characters(*)), ${categoriesJoin}, series(*)`)
+    .select(
+      `*, item_characters(characters(*)), ${categoriesJoin}, series(*)`,
+      totalCountOption(cursor),
+    )
     .eq('is_active', true)
     .order('release_date', { ascending: false, nullsFirst: false })
     .order('display_order', { ascending: true })
@@ -96,7 +106,7 @@ export const fetchItemsPage = async ({
     query = query.or(cursorFilter(cursor));
   }
 
-  const { data, error } = await query;
+  const { data, error, count } = await query;
 
   if (error) throw error;
 
@@ -108,6 +118,7 @@ export const fetchItemsPage = async ({
   return {
     items,
     nextCursor: hasNextPage && last ? toCursor(last) : null,
+    total: count,
   };
 };
 
@@ -140,14 +151,17 @@ export const fetchSearchPage = async ({
 }): Promise<ItemsPage> => {
   const baseQuery = supabase
     .from('items')
-    .select('*, item_characters(characters(*)), categories(*), series(*)')
+    .select('*, item_characters(characters(*)), categories(*), series(*)', totalCountOption(cursor))
     .eq('is_active', true)
     .order('release_date', { ascending: false, nullsFirst: false })
     .order('display_order', { ascending: true })
     .order('id', { ascending: true })
     .limit(PAGE_SIZE + 1);
 
-  const { data, error } = await buildSearchQuery(baseQuery, { searchTerm: searchQuery, cursor });
+  const { data, error, count } = await buildSearchQuery(baseQuery, {
+    searchTerm: searchQuery,
+    cursor,
+  });
 
   if (error) throw error;
 
@@ -159,6 +173,7 @@ export const fetchSearchPage = async ({
   return {
     items,
     nextCursor: hasNextPage && last ? toCursor(last) : null,
+    total: count,
   };
 };
 
