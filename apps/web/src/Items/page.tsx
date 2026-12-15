@@ -260,7 +260,7 @@ export default function ItemsPage() {
         {isInitialLoading ? (
           <div className='grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-4'>
             {Array.from({ length: PAGE_SIZE }).map((_, i) => (
-              <ItemCardSkeleton key={i} />
+              <ItemCardSkeleton key={i} index={i} />
             ))}
           </div>
         ) : pageError ? (
@@ -280,7 +280,9 @@ export default function ItemsPage() {
                 <ItemCard key={item.id} item={item} />
               ))}
               {isFetchingNextPage &&
-                Array.from({ length: PAGE_SIZE }).map((_, i) => <ItemCardSkeleton key={i} />)}
+                Array.from({ length: PAGE_SIZE }).map((_, i) => (
+                  <ItemCardSkeleton key={i} index={i} />
+                ))}
             </div>
             <div ref={sentinelRef} />
           </>
