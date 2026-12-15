@@ -4,6 +4,8 @@
 @import '@fontsource-variable/geist';
 
 @custom-variant dark (&:is(.dark *));
+/* 玻璃主題的材質（模糊、亮邊等）用 glass:，顏色則走下方的語意 token */
+@custom-variant glass (&:where([data-theme='glass'], [data-theme='glass'] *));
 
 #root {
   min-height: 100vh;
@@ -87,6 +89,39 @@
 @keyframes rippleExpand2 {
   0%   { transform: scale(1);  opacity: 0.35; }
   100% { transform: scale(8);  opacity: 0;    }
+}
+
+/*
+ * ── 語意 token：值隨 <html data-theme> 切換 ──
+ * 列表頁、Header、搜尋等改版元件用這組（bg-surface、text-ink-2…）。
+ * 首頁、詳細頁仍用 @theme inline 裡的 washi／ink／gold 系列，那些是寫死的色碼，不會跟著主題變。
+ * 文字色對底色都在 WCAG AA（4.5）以上。
+ */
+:root,
+[data-theme='classic'] {
+  --th-surface: #faf7f2;
+  --th-ink-1: #2e2820;
+  --th-ink-2: #6a5c50;
+  --th-ink-3: #756656;
+  /* 標籤、選取標示 */
+  --th-mark: #7a5e1c;
+  /* 細框、分隔線，不放文字 */
+  --th-line: #e6d7b5;
+  --th-price: #7a5e1c;
+  /* 角色字色；玻璃主題沿用同一組，所以只定義在這裡 */
+  --th-giyu-ink: #2f6690;
+  --th-shinobu-ink: #6b4f98;
+  --th-both-ink: #5a5486;
+}
+
+[data-theme='glass'] {
+  --th-surface: #f1f2fb;
+  --th-ink-1: #1d1b3a;
+  --th-ink-2: #46446c;
+  --th-ink-3: #5b5980;
+  --th-mark: #5a49b0;
+  --th-line: #d6d6ec;
+  --th-price: #5a49b0;
 }
 
 :root {
@@ -184,6 +219,19 @@
   --color-shinobu:        #7b5ea7;
   --color-shinobu-mid:    #b08ad8;
   --color-shinobu-light:  #dccef4;
+
+  /* ── 語意 token（值在上方 :root／[data-theme] 定義） ── */
+  --color-surface:      var(--th-surface);
+  --color-ink-1:        var(--th-ink-1);
+  --color-ink-2:        var(--th-ink-2);
+  --color-ink-3:        var(--th-ink-3);
+  --color-mark:         var(--th-mark);
+  --color-line:         var(--th-line);
+  --color-price:        var(--th-price);
+  --color-giyu-ink:     var(--th-giyu-ink);
+  --color-shinobu-ink:  var(--th-shinobu-ink);
+  --color-both-ink:     var(--th-both-ink);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
