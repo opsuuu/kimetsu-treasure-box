@@ -424,22 +424,22 @@
   }
 
   /*
-   * 切換角色時刀鍔轉 60° 再轉回，模擬滑鼠移入再移開。
-   * 不能停在 60°：義勇刀鍔中間的菱形會歪掉，而且動畫結束值會蓋過 hover 的 transform。
+   * 刀鍔輕輕搖一下再回正（hover 和切換角色時的 cue 共用）。
+   * 義勇的刀鍔是縱長六角形、水滴孔有方向，轉任何角度停下來都會歪，所以結束值一定是 0°。
+   * 時間要比 seal-flap 長：CharacterSeal 用它的 animationend 判斷 cue 播完了。
    */
-  --animate-seal-turn: seal-turn 1.4s linear backwards;
+  --animate-seal-tilt: seal-tilt 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 
-  @keyframes seal-turn {
-    0% {
-      transform: rotate(0deg);
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    55% {
-      transform: rotate(60deg);
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
+  @keyframes seal-tilt {
+    0%,
     100% {
       transform: rotate(0deg);
+    }
+    30% {
+      transform: rotate(-12deg);
+    }
+    65% {
+      transform: rotate(7deg);
     }
   }
 

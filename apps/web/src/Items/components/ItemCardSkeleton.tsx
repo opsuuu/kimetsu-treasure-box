@@ -15,7 +15,11 @@ export function ItemCardSkeleton({ index }: { index: number }) {
           className='text-ink-3 opacity-50 motion-safe:animate-seal-pulse'
           style={{ animationDelay: `${(index % 6) * 0.25}s` }}
         >
-          <CharacterSeal character={SEAL_ORDER[index % SEAL_ORDER.length]} className='size-7.5' />
+          <CharacterSeal
+            character={SEAL_ORDER[index % SEAL_ORDER.length]}
+            className='size-7.5'
+            detail='full'
+          />
         </span>
       </div>
 
