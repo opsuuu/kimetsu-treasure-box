@@ -258,6 +258,14 @@
   scrollbar-color: color-mix(in srgb, var(--th-ink-3) 40%, transparent) transparent;
 }
 
+/*
+ * iOS 26 Safari 的網址列取 html／body 的背景色（不再看 theme-color）。
+ * body 預設是 shadcn 的白色，玻璃主題改成和頁面一致的淡紫底，網址列才接得上；光感底畫在 body 之上，看不到這層。
+ */
+[data-theme='glass'] body {
+  background-color: var(--th-surface);
+}
+
 [data-theme='glass'] ::selection {
   background: color-mix(in srgb, var(--th-mark) 24%, transparent);
 }
