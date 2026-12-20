@@ -42,22 +42,21 @@ export default function ItemsPage() {
     ? characterParam
     : 'all';
   const categoryFilter = searchParams.get('category') ?? 'all';
-  // 由切換角色帶出的列表，角色印要依序動一次；直接開網址或切換類別時不動
-  const [cueCharacterSwitch, setCueCharacterSwitch] = useState(false);
+  // 由切換角色帶出的列表，角色印要依序動一次。記下按角色按鈕時的網址參數，
+  // 之後參數因為搜尋、清除、切換類別等原因改變，就不再符合，直接開網址時也不會動
+  const [cueParams, setCueParams] = useState<string | null>(null);
+  const cueCharacterSwitch = cueParams === searchParams.toString();
 
   const handleCharacterFilter = (key: CharacterFilter) => {
-    setCueCharacterSwitch(true);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      key === 'all' ? next.delete('character') : next.set('character', key);
-      return next;
-    });
+    const next = new URLSearchParams(searchParams);
+    key === 'all' ? next.delete('character') : next.set('character', key);
+    setCueParams(next.toString());
+    setSearchParams(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // 空狀態的「看全部周邊」：搜尋、角色、類別全部清掉，任何組合下按了都一定回到全部周邊
   const handleShowAll = () => {
-    setCueCharacterSwitch(false);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete('search');
@@ -69,7 +68,6 @@ export default function ItemsPage() {
   };
 
   const handleCategoryFilter = (key: CategoryFilter) => {
-    setCueCharacterSwitch(false);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       key === 'all' ? next.delete('category') : next.set('category', key);
