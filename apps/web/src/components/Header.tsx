@@ -9,7 +9,7 @@ interface SiteHeaderProps {
 }
 
 const ICON_BUTTON =
-  'inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-line/45 hover:text-ink-1 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink-1 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-ink-2';
+  'inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-line/45 hover:text-ink-1 glass:hover:bg-white/75 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink-1 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-ink-2';
 
 /*
  * Header 高度：手機 60px（h-15）、md 以上 72px（h-18），另加瀏海的 safe area。
@@ -22,7 +22,7 @@ export default function SiteHeader({ back }: SiteHeaderProps) {
   return (
     <>
       <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
-      <header className='sticky top-0 z-50 border-b border-line/70 bg-surface/94 pt-[env(safe-area-inset-top)] backdrop-blur-sm'>
+      <header className='sticky top-0 z-50 border-b border-line/70 bg-surface/94 pt-[env(safe-area-inset-top)] backdrop-blur-sm glass:border-white/80 glass:bg-white/50 glass:backdrop-blur-xl glass:backdrop-saturate-200 glass:shadow-glass-bar'>
         <div className='mx-auto flex h-15 max-w-300 items-center justify-between pr-2 pl-5 md:grid md:h-18 md:grid-cols-[1fr_auto_1fr] md:pr-8 md:pl-12'>
           {/* 左欄（桌機）：返回 */}
           <div className='hidden md:block'>
@@ -30,7 +30,7 @@ export default function SiteHeader({ back }: SiteHeaderProps) {
               <button
                 type='button'
                 onClick={() => navigate(-1)}
-                className='inline-flex min-h-11 cursor-pointer items-center gap-2 font-sans text-[12px] tracking-[.2em] text-ink-2 transition-colors hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
+                className='inline-flex min-h-11 cursor-pointer items-center gap-2 font-sans text-[12px] tracking-[.2em] text-ink-2 transition-colors glass:tracking-widest hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
               >
                 <ArrowLeft size={14} strokeWidth={1.4} />
                 {back.label}
@@ -41,7 +41,7 @@ export default function SiteHeader({ back }: SiteHeaderProps) {
           {/* 品牌：手機靠左、桌機置中 */}
           <Link
             to={ROUTES.HOME}
-            className='flex items-center gap-3 font-mincho text-[15px] tracking-[.3em] whitespace-nowrap text-ink-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-1'
+            className='flex items-center gap-3 font-mincho text-[15px] tracking-[.3em] whitespace-nowrap glass:font-medium text-ink-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-1'
           >
             <img src='/logo.png' alt='' className='h-8 w-auto' />
             <span>

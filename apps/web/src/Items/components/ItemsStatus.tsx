@@ -39,14 +39,14 @@ export function ItemsStatus({ variant, message, hint, actionLabel, onAction }: I
           <span>（義勇與忍）</span>
         </div>
       )}
-      <p className='font-mincho text-[14px] tracking-[.15em] text-balance wrap-anywhere text-ink-2'>
+      <p className='font-mincho text-[14px] tracking-[.15em] text-balance glass:font-sans glass:tracking-wider wrap-anywhere text-ink-2'>
         {message}
       </p>
       <p className='font-sans text-[12px] tracking-[.1em] text-ink-3'>{hint}</p>
       <button
         type='button'
         onClick={onAction}
-        className='h-10 cursor-pointer border border-line bg-white px-4.5 font-mincho text-[13px] tracking-[.2em] text-ink-1 transition-colors hover:border-mark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
+        className='h-10 cursor-pointer border border-line bg-white px-4.5 font-mincho text-[13px] tracking-[.2em] text-ink-1 transition-colors glass:font-sans glass:tracking-widest hover:border-mark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
       >
         {actionLabel}
       </button>

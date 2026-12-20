@@ -17,6 +17,18 @@ const SELECTED_CLASS: Record<CharacterFilter, string> = {
   both: 'border-transparent text-both-ink [background:linear-gradient(color-mix(in_srgb,currentColor_7%,white),color-mix(in_srgb,currentColor_7%,white))_padding-box,linear-gradient(90deg,var(--color-giyu-ink),var(--color-shinobu-ink))_border-box]',
 };
 
+/*
+ * 玻璃主題（D21 ②）：四顆按鈕等寬排在一條滑軌裡，選中處由一顆白色膠囊標示。
+ * 因為等寬，膠囊只要寬度取 1/4、依選中的順位平移整數倍，不必量按鈕位置。
+ * 選中的按鈕本身不畫底色，字和角色印換成角色色（「全部」用主要文字色）。
+ */
+const KNOB_POSITION: Record<CharacterFilter, string> = {
+  all: 'translate-x-0',
+  giyu: 'translate-x-full',
+  shinobu: 'translate-x-[200%]',
+  both: 'translate-x-[300%]',
+};
+
 const HOVER_BORDER_CLASS: Record<CharacterFilter, string> = {
   all: 'hover:border-ink-1/60',
   giyu: 'hover:border-giyu-ink/60',
@@ -33,7 +45,11 @@ export function CharacterButtons({
   onChange: (key: CharacterFilter) => void;
 }) {
   return (
-    <div className='flex gap-1.5 md:gap-2'>
+    <div className='flex gap-1.5 md:gap-2 glass:relative glass:gap-0 glass:rounded-full glass:border glass:border-white/80 glass:bg-white/50 glass:p-1 glass:shadow-glass-pill'>
+      <span
+        aria-hidden='true'
+        className={`absolute top-1 bottom-1 left-1 hidden w-[calc((100%-0.5rem)/4)] rounded-full bg-white/95 shadow-glass-knob transition-transform duration-550 ease-glass-spring motion-reduce:transition-none glass:block ${KNOB_POSITION[value]}`}
+      />
       {CHARACTER_FILTERS.map(({ key, label }) => {
         const selected = value === key;
         return (
@@ -42,10 +58,10 @@ export function CharacterButtons({
             type='button'
             aria-pressed={selected}
             onClick={() => onChange(key)}
-            className={`group/seal inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.25 rounded-xs border px-2.5 font-mincho text-[13px] tracking-[.1em] whitespace-nowrap transition-[color,border-color,background-color] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1 md:gap-1.75 md:px-4 md:text-[14px] md:tracking-[.16em] ${
+            className={`group/seal inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.25 rounded-xs border px-2.5 font-mincho text-[13px] tracking-[.1em] whitespace-nowrap transition-[color,border-color,background-color] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1 md:gap-1.75 md:px-4 md:text-[14px] md:tracking-[.16em] glass:relative glass:z-1 glass:h-8.5 glass:min-w-0 glass:flex-1 glass:basis-0 glass:rounded-full glass:border-0 glass:px-2 glass:font-sans glass:tracking-wider md:glass:min-w-23 md:glass:px-4 ${
               selected
-                ? SELECTED_CLASS[key]
-                : `border-line bg-white text-ink-2 hover:text-ink-1 ${HOVER_BORDER_CLASS[key]}`
+                ? `${SELECTED_CLASS[key]} glass:font-semibold glass:[background:transparent]`
+                : `border-line bg-white text-ink-2 hover:text-ink-1 glass:bg-transparent ${HOVER_BORDER_CLASS[key]}`
             }`}
           >
             {key !== 'all' && <CharacterSeal character={key} className='size-4 shrink-0' />}

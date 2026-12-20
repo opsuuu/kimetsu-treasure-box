@@ -33,7 +33,7 @@ export function ItemsTitle({
           </h1>
           {character !== 'all' && (
             <p
-              className={`mt-2 flex items-center gap-1.5 font-mincho text-[12px] tracking-[.3em] ${INK_CLASS[character]} ${HALO}`}
+              className={`mt-2 flex items-center gap-1.5 font-mincho text-[12px] tracking-[.3em] glass:font-medium ${INK_CLASS[character]} ${HALO}`}
             >
               <CharacterSeal character={character} className='size-4 shrink-0' />
               {FULL_NAME[character]}
@@ -41,7 +41,7 @@ export function ItemsTitle({
           )}
         </div>
         <span
-          className={`shrink-0 text-[12px] tracking-[.18em] whitespace-nowrap text-ink-3 tabular-nums ${HALO}`}
+          className={`shrink-0 text-[12px] tracking-[.18em] whitespace-nowrap text-ink-3 tabular-nums glass:tracking-wider ${HALO}`}
         >
           {loading ? '—' : total !== null && `${total.toLocaleString()} 件`}
         </span>

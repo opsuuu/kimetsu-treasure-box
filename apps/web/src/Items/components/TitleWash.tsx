@@ -50,7 +50,7 @@ export function TitleWash({ character }: { character: CharacterFilter }) {
   return (
     <div
       aria-hidden='true'
-      className='pointer-events-none absolute top-3.5 left-1 z-0 h-[72%] w-[min(330px,78%)] overflow-hidden mask-radial-closest-side mask-radial-from-25% mask-radial-to-72% motion-safe:animate-wash-bloom md:top-8.5 md:left-5 md:h-[64%] md:w-105'
+      className='pointer-events-none absolute top-3.5 left-1 z-0 glass:hidden h-[72%] w-[min(330px,78%)] overflow-hidden mask-radial-closest-side mask-radial-from-25% mask-radial-to-72% motion-safe:animate-wash-bloom md:top-8.5 md:left-5 md:h-[64%] md:w-105'
     >
       <svg
         viewBox='0 0 800 240'

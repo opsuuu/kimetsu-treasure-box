@@ -20,6 +20,7 @@ import {
 } from '@/services/items';
 import { isCharacterFilter, type CharacterFilter } from './characters';
 import { FilterBar } from './components/FilterBar';
+import { GlassGround } from './components/GlassGround';
 import { ItemCard } from './components/ItemCard';
 import { ItemCardSkeleton } from './components/ItemCardSkeleton';
 import { ItemsStatus } from './components/ItemsStatus';
@@ -166,18 +167,19 @@ export default function ItemsPage() {
   }, [isSentinelVisible, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <div className='min-h-screen bg-surface font-mincho text-ink-1'>
+    <div className='min-h-screen bg-surface font-mincho text-ink-1 glass:bg-transparent glass:font-sans'>
+      <GlassGround />
       <Header />
 
       {isSearchMode ? (
         /* 搜尋狀態列：搜尋條件、總數、清除 */
-        <div className='sticky top-[calc(3.75rem+env(safe-area-inset-top))] md:top-[calc(4.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface'>
+        <div className='sticky top-[calc(3.75rem+env(safe-area-inset-top))] md:top-[calc(4.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface glass:border-white/80 glass:bg-white/50 glass:backdrop-blur-xl glass:backdrop-saturate-200'>
           <div className='mx-auto flex min-w-0 max-w-300 items-center gap-3 py-1 pr-3 pl-5 md:py-2 md:pr-10 md:pl-12'>
             <Search size={14} strokeWidth={1.4} className='shrink-0 text-ink-3' />
-            <span className='min-w-0 truncate font-mincho text-[15px] tracking-[.14em] text-ink-1'>
+            <span className='min-w-0 truncate font-mincho text-[15px] tracking-[.14em] text-ink-1 glass:font-sans glass:tracking-wider'>
               「{searchQuery}」的搜尋結果
             </span>
-            <span className='shrink-0 font-sans text-[12px] tracking-[.15em] whitespace-nowrap text-ink-3 tabular-nums'>
+            <span className='shrink-0 font-sans text-[12px] tracking-[.15em] whitespace-nowrap text-ink-3 tabular-nums glass:tracking-wider'>
               {isInitialLoading ? '—' : total !== null && `${total.toLocaleString()} 件`}
             </span>
             <button
@@ -189,7 +191,7 @@ export default function ItemsPage() {
                   return next;
                 })
               }
-              className='ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 px-2 font-sans text-[12px] tracking-[.15em] text-ink-2 transition-colors hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
+              className='ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 px-2 font-sans text-[12px] tracking-[.15em] text-ink-2 transition-colors glass:tracking-wider hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
             >
               清除
               <X size={14} strokeWidth={1.4} />

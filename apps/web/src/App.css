@@ -249,6 +249,17 @@
   --th-mark: #5a49b0;
   --th-line: #d6d6ec;
   --th-price: #5a49b0;
+  /* 光感底（Items/components/GlassGround）：四角很淡的薰衣草與淡藍光，玻璃元件後面才有顏色可以透 */
+  --th-glass-ground:
+    radial-gradient(70% 42% at 0% 0%, #e4dbfb 0, transparent 70%),
+    radial-gradient(60% 42% at 100% 16%, #d6e7fb 0, transparent 70%),
+    radial-gradient(80% 46% at 40% 100%, #ebe2f8 0, transparent 70%),
+    linear-gradient(160deg, #f3f0fc, #eef3fc);
+  scrollbar-color: color-mix(in srgb, var(--th-ink-3) 40%, transparent) transparent;
+}
+
+[data-theme='glass'] ::selection {
+  background: color-mix(in srgb, var(--th-mark) 24%, transparent);
 }
 
 :root {
@@ -359,6 +370,28 @@
   --color-giyu-ink: var(--th-giyu-ink);
   --color-shinobu-ink: var(--th-shinobu-ink);
   --color-both-ink: var(--th-both-ink);
+
+  /*
+   * ── 玻璃主題的材質（只會出現在 glass: 底下，所以不必隨主題切換） ──
+   * 陰影是帶靛紫的淡影，加上頂端 1px 的內亮邊，模擬玻璃邊緣反光。
+   */
+  --color-iris-1: #8fbaf0;
+  --color-iris-2: #c6b0f2;
+  --color-iris-3: #f0aebf;
+  --shadow-glass-bar: 0 10px 24px -22px rgb(58 46 140 / 0.18);
+  --shadow-glass-pill:
+    inset 0 1px 0 rgb(255 255 255 / 0.95), 0 6px 18px -14px rgb(58 46 140 / 0.18);
+  --shadow-glass-knob:
+    inset 0 1px 0 rgb(255 255 255 / 0.95), 0 4px 12px -4px rgb(58 46 140 / 0.18),
+    0 0 0 0.5px rgb(255 255 255 / 0.78);
+  --shadow-glass-card:
+    inset 0 1px 0 rgb(255 255 255 / 0.95), 0 10px 28px -18px rgb(58 46 140 / 0.18);
+  --shadow-glass-card-hover:
+    inset 0 1px 0 rgb(255 255 255 / 0.95), 0 20px 36px -18px rgb(58 46 140 / 0.18);
+  --shadow-glass-field:
+    inset 0 1px 0 rgb(255 255 255 / 0.95), 0 10px 30px -18px rgb(58 46 140 / 0.18);
+  /* 角色按鈕滑軌的白色膠囊：滑到新位置時稍微超過再彈回 */
+  --ease-glass-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
 
   /* 角色印（Items/components/CharacterSeal）的動態 */
   --animate-seal-flap: seal-flap 0.9s ease-in-out;
