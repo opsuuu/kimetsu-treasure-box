@@ -10,7 +10,7 @@ const CUE_START_MS = 450;
 const CUE_STEP_MS = 80;
 
 /*
- * 玻璃主題的價格色（D23 ②、D32 ③）：義勇用義勇藍，共同用義勇藍到強調紫的漸層字，其他用 text-price（強調紫）。
+ * 玻璃主題的價格色：義勇用義勇藍，共同用義勇藍到強調紫的漸層字，其他用 text-price（強調紫）。
  * 經典日式一律是 text-price（深金），所以角色色都只加在 glass: 底下。
  */
 const GLASS_PRICE_CLASS: Record<SealCharacter, string> = {

@@ -10,7 +10,10 @@ type ItemsStatusProps = {
   onAction: () => void;
 };
 
-/** 列表頁的空狀態與錯誤狀態。首頁用的是共用的 EmptyState／ErrorState，不要合併 */
+/**
+ * 列表頁的空狀態與錯誤狀態，兩個主題各有樣式。
+ * 首頁還沒改版、只有經典日式，用的是共用的 EmptyState／ErrorState；合併的話首頁會跟著變，首頁改版前不要合併
+ */
 export function ItemsStatus({ variant, message, hint, actionLabel, onAction }: ItemsStatusProps) {
   return (
     <div
@@ -20,7 +23,7 @@ export function ItemsStatus({ variant, message, hint, actionLabel, onAction }: I
       {/* 玻璃主題把內容放進一塊玻璃面板；經典日式用 contents，版面和沒有這一層時一樣 */}
       <div className='contents glass:flex glass:w-full glass:max-w-85 glass:flex-col glass:items-center glass:gap-3.5 glass:rounded-[28px] glass:border glass:border-white/80 glass:bg-white/50 glass:px-5.5 glass:pt-6.5 glass:pb-7 glass:shadow-glass-field glass:backdrop-blur-lg'>
         {variant === 'empty' && (
-          /* 剪影素材還沒到，先放占位框；虛線色照 mock 用混白色的實色，不用透明度 */
+          /* 剪影素材還沒到，先放占位框。經典日式的虛線色是 ink-3 混白色的實色：半透明會透出米色底而變暗 */
           <div className='flex h-30 w-42 flex-col items-center justify-center gap-1.5 border border-dashed border-[color-mix(in_srgb,var(--color-ink-3)_70%,white)] bg-[repeating-linear-gradient(135deg,transparent_0_10px,color-mix(in_srgb,var(--color-line)_35%,transparent)_10px_11px)] font-sans text-[11px] tracking-[.08em] text-ink-3 glass:h-32 glass:w-46 glass:rounded-[18px] glass:border-[color-mix(in_srgb,var(--color-ink-3)_50%,transparent)] glass:bg-white/75 glass:bg-none glass:tracking-wide'>
             <span className='mb-0.5 hidden gap-2 glass:flex' aria-hidden='true'>
               <GlassTsuba

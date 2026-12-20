@@ -2,7 +2,7 @@ import { CharacterSeal, type SealCharacter } from './CharacterSeal';
 
 const SEAL_ORDER: SealCharacter[] = ['giyu', 'shinobu', 'both'];
 
-/* 玻璃主題：佔位區塊換成一道淡淡的虹彩光從右掃到左，取代角色印閃爍（開了「減少動態」時只留靜止的漸層） */
+/* 玻璃主題：佔位區塊換成一道淡淡的虹彩光從左掃到右，取代角色印閃爍（開了「減少動態」時只留靜止的漸層） */
 const IRIS_SWEEP =
   'glass:bg-[linear-gradient(110deg,#ebe9f7_30%,#dfe8fb_44%,#f3e1ee_52%,#ebe9f7_66%)] glass:bg-size-[260%_100%] glass:motion-safe:animate-iris-sweep';
 

@@ -43,7 +43,7 @@ const TILT_CUE = 'motion-safe:animate-seal-tilt';
 const FLAP_CUE = 'motion-safe:animate-seal-flap';
 
 /*
- * 線條漸層：經典日式兩端都是 currentColor（等於單色），現代科技感換成兩個角色色（D26 虹彩漸層線）。
+ * 線條漸層：經典日式兩端都是 currentColor（等於單色），現代科技感換成兩個角色色的虹彩漸層線。
  * 用 userSpaceOnUse，因為刀鍔的分割線有純垂直的線段，objectBoundingBox 遇到寬度 0 的線段會畫不出來。
  */
 const STOP_START: Record<SealCharacter, string> = {
