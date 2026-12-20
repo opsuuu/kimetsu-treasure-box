@@ -8,6 +8,11 @@ export type Theme = (typeof THEMES)[number];
 
 export const DEFAULT_THEME: Theme = 'classic';
 
+export const THEME_LABELS: Record<Theme, string> = {
+  classic: '經典日式',
+  glass: '現代科技感',
+};
+
 export const THEME_STORAGE_KEY = 'kimetsu-theme';
 
 /** dev 環境用 `?theme=glass` 預覽主題，只套用在該次載入，不寫入 localStorage */

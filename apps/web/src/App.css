@@ -266,6 +266,40 @@
   background-color: var(--th-surface);
 }
 
+/*
+ * ── 主題切換轉場（lib/theme.ts 的 switchTheme） ──
+ * 新主題從調色盤按鈕的位置圓形展開，舊畫面同時微微後退、變淡。
+ * 只在切換主題時生效（html 上有 data-theme-transition），不影響其他 View Transitions。
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme-transition]::view-transition-old(root) {
+    animation: theme-vt-old 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  [data-theme-transition]::view-transition-new(root) {
+    animation: theme-vt-new 0.8s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  /* 舊畫面縮小後四周露出的底色，用新主題的底色 */
+  [data-theme-transition]::view-transition-image-pair(root) {
+    background: var(--th-surface);
+  }
+}
+
+@keyframes theme-vt-new {
+  from {
+    clip-path: circle(0 at var(--theme-vt-x, 50%) var(--theme-vt-y, 35%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-vt-x, 50%) var(--theme-vt-y, 35%));
+  }
+}
+
+@keyframes theme-vt-old {
+  to {
+    transform: scale(0.97);
+    opacity: 0.62;
+  }
+}
+
 [data-theme='glass'] ::selection {
   background: color-mix(in srgb, var(--th-mark) 24%, transparent);
 }
@@ -448,6 +482,36 @@
     }
     65% {
       transform: rotate(7deg);
+    }
+  }
+
+  /* 主題切換後 Header 下方的「已切換成⋯」提示；減少動態時只淡入淡出、不位移 */
+  --animate-theme-toast: theme-toast 1.8s ease forwards;
+  --animate-theme-toast-fade: theme-toast-fade 1.8s ease forwards;
+
+  @keyframes theme-toast {
+    0% {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    12%,
+    78% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes theme-toast-fade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    12%,
+    78% {
+      opacity: 1;
     }
   }
 
