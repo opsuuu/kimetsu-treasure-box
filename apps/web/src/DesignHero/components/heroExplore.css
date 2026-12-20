@@ -1,6 +1,7 @@
 /*
  * /design/hero 探索頁的樣式。四個方案的絕對定位大多用 cqw／cqh（以 Hero 本身為容器），
- * 讓 1280 以外的寬度也維持同樣的構圖比例；探索階段只細修 1280。
+ * 讓 1280 以外的寬度也維持同樣的構圖比例。桌機以 1280 細修；B、D 另有手機版，寫在各自區段尾端的
+ * @media (max-width: 767px)。
  * 進場動畫都用 animation-fill-mode: both，結束後停在完整的靜態畫面；開「減少動態」時直接顯示結束畫面。
  */
 
@@ -1215,4 +1216,69 @@
 }
 .hx-d-dust.is-left {
   animation-name: hx-d-dust-left;
+}
+
+/*
+ * D 手機版：上半是 GIYU＋直排名字、品牌＋義勇刀鍔（右）；下半鏡像，忍刀鍔（左，和義勇刀鍔同大）＋名字、
+ * 一行 SHINOBU、入口。兩個大字用同一個高度，字級才一致（GIYU 字少，自然比 SHINOBU 窄）；
+ * 品牌與 GIYU、SHINOBU 與入口之間各留約 28px，避免擠成一團。
+ * 字和刀鍔都跟著寬度縮放，所以 Hero 高度也用寬度算、剛好放下內容，上下兩塊固定間隔約 48px：
+ * 上半到 40px＋48cqw、下半從底部往上 190px＋51cqw，加上間隔＝278px＋99vw（手機上 Hero 寬＝視窗寬）。
+ */
+@media (max-width: 767px) {
+  .hx-d {
+    height: calc(278px + 99vw);
+    background:
+      linear-gradient(rgb(90 73 176 / 0.06) 1px, transparent 1px) 0 0 / 8cqw 8cqw,
+      linear-gradient(90deg, rgb(90 73 176 / 0.06) 1px, transparent 1px) 0 0 / 8cqw 8cqw,
+      var(--th-glass-ground, #f1f2fb);
+  }
+  .hx-d-brand {
+    position: static;
+    width: auto;
+  }
+  .hx-d-brand h1 {
+    position: absolute;
+    left: 4cqw;
+    top: calc(48px + 15.6cqw);
+    font-size: 26px;
+  }
+  .hx-d-brand p {
+    position: absolute;
+    left: 4cqw;
+    top: calc(88px + 15.6cqw);
+    width: 40cqw;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    letter-spacing: 0.14em;
+    /* 只在空白處斷行，兩人名字一行、「周邊收藏典藏」一行 */
+    word-break: keep-all;
+  }
+  .hx-d-entries {
+    position: absolute;
+    left: 4cqw;
+    right: 4cqw;
+    bottom: 64px;
+    margin: 0;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hx-d-entry {
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+  .hx-d-entry b {
+    width: auto;
+    letter-spacing: 0.12em;
+  }
+  .hx-d-credit {
+    left: 4cqw;
+    right: 4cqw;
+    bottom: 10px;
+    font-size: 10px;
+    text-align: left;
+    white-space: normal;
+  }
 }
