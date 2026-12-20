@@ -1,5 +1,7 @@
 import { FULL_NAME, INK_CLASS, type CharacterFilter } from '../characters';
 import { CharacterSeal } from './CharacterSeal';
+import { GlassGlow } from './GlassGlow';
+import { GlassMotif } from './GlassMotif';
 import { TitleWash } from './TitleWash';
 
 /* 文字可能疊在暈染上，用底色的柔光墊一層確保可讀；多層陰影沒有對應的內建 class */
@@ -23,14 +25,18 @@ export function ItemsTitle({
 }) {
   return (
     <div className='relative isolate mx-auto max-w-300'>
-      {/* 切換角色時重新掛載，暈染跟著重新暈開 */}
-      <TitleWash key={character} character={character} />
+      {/* 切換角色時重新掛載，暈染（經典日式）和虹彩光（現代科技感）跟著重新暈開；兩者各自只在一個主題顯示 */}
+      <TitleWash key={`wash-${character}`} character={character} />
+      <GlassGlow key={`glow-${character}`} character={character} />
 
       <div className='relative z-1 flex items-center justify-between gap-4 px-5 pt-9 pb-8 md:px-12 md:pt-16 md:pb-13'>
         <div className='min-w-0'>
-          <h1 className='m-0 font-mincho text-[22px] leading-[1.4] font-medium tracking-[.28em] text-ink-1 md:text-[30px]'>
-            {title}
-          </h1>
+          <div className='flex items-center gap-2.5 md:gap-4'>
+            <h1 className='m-0 min-w-0 font-mincho text-[22px] leading-[1.4] font-medium tracking-[.28em] text-ink-1 md:text-[30px]'>
+              {title}
+            </h1>
+            <GlassMotif key={character} character={character} />
+          </div>
           {character !== 'all' && (
             <p
               className={`mt-2 flex items-center gap-1.5 font-mincho text-[12px] tracking-[.3em] glass:font-medium ${INK_CLASS[character]} ${HALO}`}
