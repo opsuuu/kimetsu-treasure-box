@@ -11,6 +11,8 @@ const VISIBLE_CATEGORY_COUNT = 10;
 const STICKY =
   'sticky top-[calc(3.75rem+env(safe-area-inset-top))] md:top-[calc(4.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface glass:border-white/80 glass:bg-white/50 glass:backdrop-blur-xl glass:backdrop-saturate-200';
 const FIELD_LABEL = 'shrink-0 text-[11px] tracking-[.2em] text-ink-3 glass:tracking-widest';
+const HIDE_TRANSITION =
+  'transition-[translate,visibility] duration-250 ease-out motion-reduce:transition-none';
 
 type FilterBarProps = {
   character: CharacterFilter;
@@ -51,7 +53,7 @@ function MobileFilterBar({
 
   return (
     <div
-      className={`${STICKY} transition-[translate,visibility] duration-250 ease-out motion-reduce:transition-none md:hidden ${
+      className={`${STICKY} ${HIDE_TRANSITION} md:hidden ${
         // invisible：Header 是半透明的，藏在後面的篩選區不能透出來，也不該還能被 Tab 到
         hidden ? 'invisible -translate-y-full' : ''
       }`}
@@ -119,6 +121,7 @@ function DesktopFilterBar({
   categoriesError,
 }: FilterBarProps) {
   const [expanded, setExpanded] = useState(false);
+  const hidden = useHideOnScroll();
   const hiddenCount = Math.max(categories.length - VISIBLE_CATEGORY_COUNT, 0);
 
   let visible = expanded ? categories : categories.slice(0, VISIBLE_CATEGORY_COUNT);
@@ -127,7 +130,14 @@ function DesktopFilterBar({
   if (selected && !visible.includes(selected)) visible = [...visible, selected];
 
   return (
-    <div className={`${STICKY} hidden md:block`}>
+    <div
+      className={`${STICKY} ${HIDE_TRANSITION} hidden md:block ${
+        // 手機橫拿也會用到桌機版，但畫面很矮，Header 加兩排篩選會吃掉大半高度，所以矮螢幕也往下捲就收起
+        hidden
+          ? '[@media(max-height:500px)]:invisible [@media(max-height:500px)]:-translate-y-full'
+          : ''
+      }`}
+    >
       <div className='mx-auto flex max-w-300 flex-col gap-3 px-12 pt-4 pb-3 glass:gap-4 glass:pt-5.5 glass:pb-4.5'>
         <div className='flex items-center gap-7 glass:gap-8'>
           <span className={`${FIELD_LABEL} w-14`}>角色</span>
