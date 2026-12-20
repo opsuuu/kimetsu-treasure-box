@@ -47,7 +47,7 @@ export function ItemBasicFields({
         </Field>
         <Field label="中文名稱">
           <Input
-            placeholder="例：富岡義勇 壓克力立牌"
+            placeholder="例：冨岡義勇 壓克力立牌"
             {...register("name_tw")}
           />
         </Field>

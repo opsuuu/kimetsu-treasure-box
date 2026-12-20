@@ -22,9 +22,9 @@ export const SHORT_NAME: Record<SealCharacter, string> = {
 
 /** 標題區角色行的全名；姓名之間的空白是排版用 */
 export const FULL_NAME: Record<SealCharacter, string> = {
-  giyu: '富岡 義勇',
+  giyu: '冨岡 義勇',
   shinobu: '胡蝶 忍',
-  both: '富岡 義勇　×　胡蝶 忍',
+  both: '冨岡 義勇　×　胡蝶 忍',
 };
 
 export const INK_CLASS: Record<SealCharacter, string> = {
