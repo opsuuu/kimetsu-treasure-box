@@ -1136,7 +1136,10 @@
   transform-origin: 50% 50%;
   animation: hx-d-ripple 3.6s ease-out 4.6s infinite;
 }
-/* 蝶翼開合：以刀鍔中心為軸左右收合，停頓較長，像停著的蝴蝶偶爾拍翅 */
+/*
+ * 蝶翼開合：以刀鍔中心為軸左右收合，停頓較長，像停著的蝴蝶偶爾拍翅。
+ * 只收到約八成寬：收得更窄時中央橢圓環不動、翅膀被擠成細長 X，看起來像刀鍔變形
+ */
 @keyframes hx-d-flap {
   0%,
   60%,
@@ -1144,13 +1147,13 @@
     transform: scaleX(1);
   }
   70% {
-    transform: scaleX(0.45);
+    transform: scaleX(0.78);
   }
   80% {
     transform: scaleX(1);
   }
   86% {
-    transform: scaleX(0.7);
+    transform: scaleX(0.88);
   }
 }
 .hx-d-flap {
