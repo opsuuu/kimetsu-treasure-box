@@ -4,9 +4,12 @@ import { GlassGlow } from './GlassGlow';
 import { GlassMotif } from './GlassMotif';
 import { TitleWash } from './TitleWash';
 
-/* 文字可能疊在暈染上，用底色的柔光墊一層確保可讀；多層陰影沒有對應的內建 class */
+/*
+ * 文字可能疊在暈染上，用底色的柔光墊一層確保可讀；多層陰影沒有對應的內建 class。
+ * 玻璃主題沒有暈染，虹彩光很淡，不需要柔光。
+ */
 const HALO =
-  '[text-shadow:0_0_2px_var(--color-surface),0_0_6px_var(--color-surface),0_0_10px_var(--color-surface)]';
+  '[text-shadow:0_0_2px_var(--color-surface),0_0_6px_var(--color-surface),0_0_10px_var(--color-surface)] glass:text-shadow-none';
 
 /**
  * 列表頁標題區：標題（類別名稱或「全部周邊」）、選了角色時的角色行、右側總件數。
@@ -32,14 +35,14 @@ export function ItemsTitle({
       <div className='relative z-1 flex items-center justify-between gap-4 px-5 pt-9 pb-8 md:px-12 md:pt-16 md:pb-13'>
         <div className='min-w-0'>
           <div className='flex items-center gap-2.5 md:gap-4'>
-            <h1 className='m-0 min-w-0 font-mincho text-[22px] leading-[1.4] font-medium tracking-[.28em] text-ink-1 md:text-[30px]'>
+            <h1 className='m-0 min-w-0 font-mincho text-[22px] leading-[1.4] font-medium tracking-[.28em] text-ink-1 glass:tracking-[.26em] md:text-[30px]'>
               {title}
             </h1>
             <GlassMotif key={character} character={character} />
           </div>
           {character !== 'all' && (
             <p
-              className={`mt-2 flex items-center gap-1.5 font-mincho text-[12px] tracking-[.3em] glass:font-medium ${INK_CLASS[character]} ${HALO}`}
+              className={`mt-2 flex items-center gap-1.5 font-mincho text-[12px] tracking-[.3em] glass:font-medium glass:tracking-[.24em] ${INK_CLASS[character]} ${HALO}`}
             >
               <CharacterSeal character={character} className='size-4 shrink-0' />
               {FULL_NAME[character]}
