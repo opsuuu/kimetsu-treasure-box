@@ -97,3 +97,6 @@ export function scalePath(d: string, w = 1280, h = 728) {
     return v.toFixed(1);
   });
 }
+
+/* 版權聲明「來信告知」的收件信箱，主旨預先帶好方便辨認 */
+export const CONTACT_MAILTO = `mailto:wendy229880@gmail.com?subject=${encodeURIComponent('義忍圖鑑：圖片版權聯絡')}`;

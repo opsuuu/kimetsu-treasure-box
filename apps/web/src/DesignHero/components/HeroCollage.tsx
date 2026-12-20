@@ -2,7 +2,16 @@ import { memo } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { BothTsuba, Butterfly, GiyuTsuba, Seigaiha, ShinobuTsuba, Wisteria } from './motifs';
-import { CHAR_IMG, DROP, ENTRIES, PETAL, scalePath, seeded, useFlyIn } from './shared';
+import {
+  CHAR_IMG,
+  CONTACT_MAILTO,
+  DROP,
+  ENTRIES,
+  PETAL,
+  scalePath,
+  seeded,
+  useFlyIn,
+} from './shared';
 
 /*
  * 兩個裁切形狀（objectBoundingBox 座標）：
@@ -12,9 +21,6 @@ const CLIP_GIYU =
   'M0.12 0.1 L0.93 0 C0.99 0.22 0.91 0.44 0.97 0.62 C1.02 0.8 0.87 0.98 0.62 0.995 C0.4 1.01 0.18 0.96 0.08 0.83 C-0.01 0.7 0.06 0.52 0.03 0.36 C0.01 0.24 0.05 0.15 0.12 0.1Z';
 const CLIP_SHINOBU =
   'M0.05 0.55 C0 0.3 0.12 0.04 0.38 0.02 C0.62 0 0.86 0.08 0.97 0.3 C1.03 0.45 0.92 0.6 0.8 0.66 C0.9 0.78 0.86 0.96 0.66 0.99 C0.45 1.02 0.28 0.92 0.2 0.82 C0.1 0.74 0.07 0.65 0.05 0.55Z';
-
-/* 版權聲明「來信告知」的收件信箱，主旨預先帶好方便辨認 */
-const CONTACT_MAILTO = `mailto:wendy229880@gmail.com?subject=${encodeURIComponent('義忍圖鑑：圖片版權聯絡')}`;
 
 const rnd = seeded(42);
 /* 兩人臉部的範圍（cqw／cqh），花瓣落點要避開 */
