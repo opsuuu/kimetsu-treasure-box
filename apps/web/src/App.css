@@ -459,6 +459,18 @@
     }
   }
 
+  /* 玻璃主題載入中的骨架：一道淡淡的虹彩光從右掃到左（背景要放大成 260% 寬才有位置可以移） */
+  --animate-iris-sweep: iris-sweep 1.9s linear infinite;
+
+  @keyframes iris-sweep {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+
   /* 列表頁標題後方的水彩暈染（Items/components/TitleWash） */
   --animate-wash-bloom: wash-bloom 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 
