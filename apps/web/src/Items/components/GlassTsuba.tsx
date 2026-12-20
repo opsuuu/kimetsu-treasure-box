@@ -95,19 +95,20 @@ function ShinobuGlass({
   wingsRight,
   ring,
   tear,
+  wingClassName,
 }: {
   uid: string;
   wingsLeft: string;
   wingsRight: string;
   ring: Ellipse;
   tear: string;
+  wingClassName: string;
 }) {
   const wingId = `${uid}-wing`;
   const clipId = `${uid}-clip`;
   const { cx, cy, rx, ry } = ring;
   // 線寬跟著環的大小縮放，共同裡縮小的刀鍔外框才不會比例過粗
   const k = rx / SHINOBU_RING.rx;
-  const wings = `${wingsLeft}${wingsRight}`;
   return (
     <>
       <defs>
@@ -123,8 +124,16 @@ function ShinobuGlass({
         </clipPath>
       </defs>
       <g clipPath={`url(#${clipId})`} strokeLinejoin='round'>
-        <path d={wings} fill={`url(#${wingId})`} stroke={GOLD} strokeWidth={1.05 * k} />
-        <path d={wings} fill='none' stroke='#fff' strokeOpacity={0.7} strokeWidth={0.25 * k} />
+        {/* 左右翅膀分開，拍翅時各自往身體（中央）收 */}
+        {[
+          [wingsLeft, 'origin-right'],
+          [wingsRight, 'origin-left'],
+        ].map(([d, origin]) => (
+          <g key={origin} className={`[transform-box:fill-box] ${origin} ${wingClassName}`}>
+            <path d={d} fill={`url(#${wingId})`} stroke={GOLD} strokeWidth={1.05 * k} />
+            <path d={d} fill='none' stroke='#fff' strokeOpacity={0.7} strokeWidth={0.25 * k} />
+          </g>
+        ))}
       </g>
       <ellipse
         cx={cx}
@@ -145,13 +154,16 @@ function ShinobuGlass({
 /**
  * 玻璃主題的刀鍔物件（標題旁、空狀態）：義勇與忍的官方刀鍔，共同是義勇的帶子外圈裡放忍的刀鍔。
  * 形狀和角色印相同，差在用官方配色的半透明面、白色亮邊和側面厚度。純裝飾。
+ * wingClassName 加在忍刀鍔的左右翅膀上（例如拍翅動畫），義勇的刀鍔沒有翅膀。
  */
 export function GlassTsuba({
   character,
   className,
+  wingClassName = '',
 }: {
   character: SealCharacter;
   className?: string;
+  wingClassName?: string;
 }) {
   // 同一頁會有好幾個物件，漸層和 clipPath 的 id 不能重複
   const uid = `glass-tsuba-${useId()}`;
@@ -165,6 +177,7 @@ export function GlassTsuba({
           wingsRight={SHINOBU_WINGS_RIGHT}
           ring={SHINOBU_RING}
           tear={SHINOBU_TEAR_FULL}
+          wingClassName={wingClassName}
         />
       )}
       {character === 'both' && (
@@ -176,6 +189,7 @@ export function GlassTsuba({
             wingsRight={BOTH_WINGS_RIGHT}
             ring={BOTH_RING}
             tear={BOTH_TEAR}
+            wingClassName={wingClassName}
           />
         </>
       )}

@@ -515,8 +515,9 @@
     }
   }
 
-  /* 玻璃母題物件（Items/components/GlassMotif）切換角色時浮進來 */
+  /* 玻璃母題物件（Items/components/GlassMotif）切換角色時浮進來，快到定位時忍的刀鍔拍一下翅膀 */
   --animate-glass-pop: glass-pop 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-glass-flap: seal-flap 0.9s ease-in-out 0.55s;
 
   @keyframes glass-pop {
     from {
