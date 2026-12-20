@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { Search, Heart, ArrowLeft, ArrowRight } from 'lucide-react';
 import { ROUTES } from '@/routers/paths';
 import SearchModal from './SearchModal';
+import { GlassLogo } from './GlassLogo';
 
 interface SiteHeaderProps {
   back?: { label: string };
@@ -43,7 +44,8 @@ export default function SiteHeader({ back }: SiteHeaderProps) {
             to={ROUTES.HOME}
             className='flex items-center gap-3 font-mincho text-[15px] tracking-[.3em] whitespace-nowrap glass:font-medium text-ink-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-1'
           >
-            <img src='/logo.png' alt='' className='h-8 w-auto' />
+            <img src='/logo.png' alt='' className='h-8 w-auto glass:hidden' />
+            <GlassLogo className='hidden size-9 glass:block md:size-10' />
             <span>
               義忍<span className='mx-[.1em] tracking-normal text-mark'>×</span>圖鑑
             </span>
