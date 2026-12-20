@@ -20,6 +20,7 @@ import {
 } from '@/services/items';
 import { isCharacterFilter, type CharacterFilter } from './characters';
 import { FilterBar } from './components/FilterBar';
+import { GlassGround } from './components/GlassGround';
 import { ItemCard } from './components/ItemCard';
 import { ItemCardSkeleton } from './components/ItemCardSkeleton';
 import { ItemsStatus } from './components/ItemsStatus';
@@ -41,22 +42,21 @@ export default function ItemsPage() {
     ? characterParam
     : 'all';
   const categoryFilter = searchParams.get('category') ?? 'all';
-  // 由切換角色帶出的列表，角色印要依序動一次；直接開網址或切換類別時不動
-  const [cueCharacterSwitch, setCueCharacterSwitch] = useState(false);
+  // 由切換角色帶出的列表，角色印要依序動一次。記下按角色按鈕時的網址參數，
+  // 之後參數因為搜尋、清除、切換類別等原因改變，就不再符合，直接開網址時也不會動
+  const [cueParams, setCueParams] = useState<string | null>(null);
+  const cueCharacterSwitch = cueParams === searchParams.toString();
 
   const handleCharacterFilter = (key: CharacterFilter) => {
-    setCueCharacterSwitch(true);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      key === 'all' ? next.delete('character') : next.set('character', key);
-      return next;
-    });
+    const next = new URLSearchParams(searchParams);
+    key === 'all' ? next.delete('character') : next.set('character', key);
+    setCueParams(next.toString());
+    setSearchParams(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // 空狀態的「看全部周邊」：搜尋、角色、類別全部清掉，任何組合下按了都一定回到全部周邊
   const handleShowAll = () => {
-    setCueCharacterSwitch(false);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete('search');
@@ -68,7 +68,6 @@ export default function ItemsPage() {
   };
 
   const handleCategoryFilter = (key: CategoryFilter) => {
-    setCueCharacterSwitch(false);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       key === 'all' ? next.delete('category') : next.set('category', key);
@@ -166,18 +165,19 @@ export default function ItemsPage() {
   }, [isSentinelVisible, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <div className='min-h-screen bg-surface font-mincho text-ink-1'>
+    <div className='min-h-screen bg-surface font-mincho text-ink-1 glass:bg-transparent glass:font-sans'>
+      <GlassGround />
       <Header />
 
       {isSearchMode ? (
         /* 搜尋狀態列：搜尋條件、總數、清除 */
-        <div className='sticky top-[calc(3.75rem+env(safe-area-inset-top))] md:top-[calc(4.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface'>
+        <div className='sticky top-[calc(3.75rem+env(safe-area-inset-top))] md:top-[calc(4.5rem+env(safe-area-inset-top))] z-20 border-b border-line/70 bg-surface glass:border-white/80 glass:bg-white/50 glass:backdrop-blur-xl glass:backdrop-saturate-200'>
           <div className='mx-auto flex min-w-0 max-w-300 items-center gap-3 py-1 pr-3 pl-5 md:py-2 md:pr-10 md:pl-12'>
             <Search size={14} strokeWidth={1.4} className='shrink-0 text-ink-3' />
-            <span className='min-w-0 truncate font-mincho text-[15px] tracking-[.14em] text-ink-1'>
+            <span className='min-w-0 truncate font-mincho text-[15px] tracking-[.14em] text-ink-1 glass:font-sans glass:tracking-wider'>
               「{searchQuery}」的搜尋結果
             </span>
-            <span className='shrink-0 font-sans text-[12px] tracking-[.15em] whitespace-nowrap text-ink-3 tabular-nums'>
+            <span className='shrink-0 font-sans text-[12px] tracking-[.15em] whitespace-nowrap text-ink-3 tabular-nums glass:tracking-wider'>
               {isInitialLoading ? '—' : total !== null && `${total.toLocaleString()} 件`}
             </span>
             <button
@@ -189,7 +189,7 @@ export default function ItemsPage() {
                   return next;
                 })
               }
-              className='ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 px-2 font-sans text-[12px] tracking-[.15em] text-ink-2 transition-colors hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
+              className='ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 px-2 font-sans text-[12px] tracking-[.15em] text-ink-2 transition-colors glass:tracking-wider hover:text-ink-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-1'
             >
               清除
               <X size={14} strokeWidth={1.4} />

@@ -1,7 +1,7 @@
 export const CHARACTERS = [
   {
     id: 'giyu',
-    name: '富岡 義勇',
+    name: '冨岡 義勇',
     sub: 'Tomioka Giyu',
     description: `水柱・冷靜沉默的劍士
   不要哭，不要絕望。憤怒吧！無法原諒的，那股強大又純粹的憤怒，是讓自己往前邁進，無可撼動的原動力。`,

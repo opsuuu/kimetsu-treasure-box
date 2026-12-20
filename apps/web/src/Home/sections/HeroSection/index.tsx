@@ -37,7 +37,7 @@ export default function HeroSection() {
           <div className='flex items-center gap-[0.8rem] mt-4'>
             <div className='h-px flex-1 bg-[linear-gradient(to_right,transparent,var(--color-gold-dim))]' />
             <span className='text-[0.6rem] tracking-[0.35em] text-gold-dim whitespace-nowrap font-mincho'>
-              富岡 義勇　·　胡蝶 忍
+              冨岡 義勇　·　胡蝶 忍
             </span>
             <div className='h-px flex-1 bg-[linear-gradient(to_left,transparent,var(--color-gold-dim))]' />
           </div>

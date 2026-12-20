@@ -32,6 +32,36 @@ export function setTheme(theme: Theme): void {
   listeners.forEach((listener) => listener());
 }
 
+let activeTransition: ViewTransition | null = null;
+
+/**
+ * 帶轉場的主題切換：新主題從 origin（畫面座標）圓形展開，樣式在 App.css 的「主題切換轉場」。
+ * 開了「減少動態」或瀏覽器不支援 View Transitions 時直接換。回傳的 Promise 在轉場結束後 resolve。
+ */
+export function switchTheme(theme: Theme, origin: { x: number; y: number }): Promise<void> {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion || !('startViewTransition' in document)) {
+    setTheme(theme);
+    return Promise.resolve();
+  }
+
+  const root = document.documentElement;
+  root.style.setProperty('--theme-vt-x', `${origin.x}px`);
+  root.style.setProperty('--theme-vt-y', `${origin.y}px`);
+  root.dataset.themeTransition = '';
+
+  const transition = document.startViewTransition(() => setTheme(theme));
+  activeTransition = transition;
+  return transition.finished.finally(() => {
+    // 連按時新的轉場會中斷舊的；舊的結束時不能清掉新轉場還在用的座標
+    if (activeTransition !== transition) return;
+    activeTransition = null;
+    root.style.removeProperty('--theme-vt-x');
+    root.style.removeProperty('--theme-vt-y');
+    delete root.dataset.themeTransition;
+  });
+}
+
 export function subscribeTheme(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
