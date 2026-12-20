@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { ROUTES } from '@/routers/paths';
 
 /*
@@ -35,6 +35,19 @@ export function seeded(seed: number) {
 }
 
 export const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/*
+ * 手機版斷點，和 heroExplore.css 的 @media (max-width: 767px) 一致。
+ * 散落元素（花瓣、水滴、交錯線）的座標是亂數或算出來的，寫不成固定 class，所以由 JS 依斷點選一組資料。
+ */
+const NARROW_QUERY = '(max-width: 767px)';
+const subscribeNarrow = (onChange: () => void) => {
+  const mq = window.matchMedia(NARROW_QUERY);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+};
+export const useNarrow = () =>
+  useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW_QUERY).matches);
 
 /**
  * 用 Web Animations API 讓每個子元素從各自的位移飛回原位。

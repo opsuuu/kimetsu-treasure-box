@@ -730,6 +730,92 @@
   text-decoration-color: #2e2820;
 }
 
+/*
+ * B 手機版：直式畫面改成上下對角的拼貼，義勇在左上、忍在右下，交疊處在畫面中段。
+ * 標題直排留在右上；入口與版權聲明以 px 從底部往上排，矮螢幕時形狀被壓縮、但入口不會被擠出畫面。
+ */
+@media (max-width: 767px) {
+  .hx-b-wis-corner {
+    width: 30cqw;
+    height: 30cqh;
+  }
+  .hx-b-wis-mid {
+    left: 60cqw;
+    width: 20cqw;
+    height: 15cqh;
+  }
+  .hx-b-g {
+    left: 10cqw;
+    top: 4cqh;
+    width: 54cqw;
+    height: 52cqh;
+  }
+  .hx-b-g img {
+    height: 100%;
+  }
+  .hx-b-s {
+    left: 42cqw;
+    top: 40cqh;
+    width: 56cqw;
+    height: 36cqh;
+  }
+  .hx-b-s img {
+    width: 100%;
+    height: auto;
+  }
+  .hx-b-tape {
+    padding: 5px 12px 5px 10px;
+  }
+  .hx-b-tape strong {
+    font-size: 17px;
+  }
+  .hx-b-tape span {
+    margin-top: 2px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+  }
+  .hx-b-title {
+    left: auto;
+    right: 4cqw;
+    top: 3cqh;
+    font-size: min(9cqw, 5.4cqh);
+  }
+  .hx-b-sub {
+    left: auto;
+    right: 16cqw;
+    top: 4cqh;
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    white-space: nowrap;
+  }
+  .hx-b-tags {
+    left: 4cqw;
+    right: auto;
+    top: auto;
+    bottom: 72px;
+    width: max(46cqw, 168px);
+    gap: 8px;
+  }
+  .hx-b-tag {
+    padding: 0 10px 0 26px;
+    letter-spacing: 0.1em;
+  }
+  .hx-b-tag::before {
+    left: 9px;
+  }
+  .hx-b-cta {
+    margin-top: 4px;
+  }
+  .hx-b-credit {
+    left: 4cqw;
+    right: 4cqw;
+    top: auto;
+    bottom: 12px;
+    font-size: 10px;
+    white-space: normal;
+  }
+}
+
 /* ================================================================
  * C. Fluid Exhibition：抽象流體（不用人物圖）
  * ================================================================ */

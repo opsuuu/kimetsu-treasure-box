@@ -11,6 +11,7 @@ import {
   scalePath,
   seeded,
   useFlyIn,
+  useNarrow,
 } from './shared';
 
 /*
@@ -22,52 +23,105 @@ const CLIP_GIYU =
 const CLIP_SHINOBU =
   'M0.05 0.55 C0 0.3 0.12 0.04 0.38 0.02 C0.62 0 0.86 0.08 0.97 0.3 C1.03 0.45 0.92 0.6 0.8 0.66 C0.9 0.78 0.86 0.96 0.66 0.99 C0.45 1.02 0.28 0.92 0.2 0.82 C0.1 0.74 0.07 0.65 0.05 0.55Z';
 
-const rnd = seeded(42);
-/* 兩人臉部的範圍（cqw／cqh），花瓣落點要避開 */
-const FACES = [
-  { x0: 25, x1: 39, y0: 10, y1: 36 },
-  { x0: 46, x1: 58, y0: 27, y1: 49 },
-];
-const onFace = (left: number, top: number) =>
-  FACES.some((f) => left > f.x0 - 1.5 && left < f.x1 && top > f.y0 - 2 && top < f.y1);
-const PETALS = Array.from({ length: 16 }, (_, i) => {
-  const pick = (): { left: number; top: number } => {
-    const spot = { left: i < 11 ? 46 + rnd() * 34 : 6 + rnd() * 30, top: 8 + rnd() * 84 };
-    return onFace(spot.left, spot.top) ? pick() : spot;
-  };
-  const { left, top } = pick();
-  return {
-    left,
-    top,
-    rot: rnd() * 360,
-    size: 10 + rnd() * 10,
-    color: ['#e8b7cc', '#cdb8f0', '#f3d2de', '#b9a2e6'][i % 4],
-  };
-});
+/*
+ * 桌機（1280×728）與手機（直式）的構圖不同，臉的位置、花瓣與水滴的落點、交錯線都各有一組。
+ * 座標單位都是 cqw／cqh。
+ */
+type Box = { x0: number; x1: number; y0: number; y1: number };
+type Range = { x: [number, number]; y: [number, number] };
+
+/** 散在兩個形狀周圍的花瓣（進場時飛入），落點避開兩人的臉 */
+function makePetals(faces: Box[], shinobuSide: Range, giyuSide: Range) {
+  const rnd = seeded(42);
+  const onFace = (left: number, top: number) =>
+    faces.some((f) => left > f.x0 - 1.5 && left < f.x1 && top > f.y0 - 2 && top < f.y1);
+  return Array.from({ length: 16 }, (_, i) => {
+    const area = i < 11 ? shinobuSide : giyuSide;
+    const pick = (): { left: number; top: number } => {
+      const spot = {
+        left: area.x[0] + rnd() * (area.x[1] - area.x[0]),
+        top: area.y[0] + rnd() * (area.y[1] - area.y[0]),
+      };
+      return onFace(spot.left, spot.top) ? pick() : spot;
+    };
+    const { left, top } = pick();
+    return {
+      left,
+      top,
+      rot: rnd() * 360,
+      size: 10 + rnd() * 10,
+      color: ['#e8b7cc', '#cdb8f0', '#f3d2de', '#b9a2e6'][i % 4],
+    };
+  });
+}
+
 /*
  * 持續飄落的紫藤花瓣：從兩叢紫藤底下落下，x 範圍避開兩人的臉。
  * 進場（約 2.5 秒）後才開始，每片的週期與起始時間錯開，看起來不會成群一起掉。
  */
-const fall = seeded(77);
-const FALLING = Array.from({ length: 16 }, (_, i) => {
-  const corner = i % 2 === 0;
-  return {
-    left: corner ? 1 + fall() * 16 : 61.5 + fall() * 15,
-    top: corner ? 10 + fall() * 22 : 6 + fall() * 12,
-    size: 7 + fall() * 5,
-    duration: 9 + fall() * 7,
-    delay: 2.5 + fall() * 9,
-    drift: i % 4 < 2 ? 'hx-fall-r' : 'hx-fall-l',
-    color: ['#cdb8f0', '#b9a2e6', '#e3d6f8', '#a58fe6'][i % 4],
-  };
-});
+function makeFalling(corner: Range, mid: Range) {
+  const fall = seeded(77);
+  return Array.from({ length: 16 }, (_, i) => {
+    const area = i % 2 === 0 ? corner : mid;
+    return {
+      left: area.x[0] + fall() * (area.x[1] - area.x[0]),
+      top: area.y[0] + fall() * (area.y[1] - area.y[0]),
+      size: 7 + fall() * 5,
+      duration: 9 + fall() * 7,
+      delay: 2.5 + fall() * 9,
+      drift: i % 4 < 2 ? 'hx-fall-r' : 'hx-fall-l',
+      color: ['#cdb8f0', '#b9a2e6', '#e3d6f8', '#a58fe6'][i % 4],
+    };
+  });
+}
 
-const DROPS = [
-  { left: 5.2, top: 64, size: 16 },
-  { left: 7.4, top: 72, size: 10 },
-  { left: 3.6, top: 80, size: 12 },
-  { left: 22, top: 94, size: 9 },
-];
+/*
+ * 交錯的線（以 0～100 寫，畫在 vb 大小的 viewBox 上）：水線從左下穿過義勇，紫線從右上穿過忍，
+ * 在 meet 交會，交會點蓋上共同刀鍔。meet 要落在兩個形狀重疊、又不壓到臉的位置。
+ */
+const LAYOUT = {
+  wide: {
+    vb: [1280, 728],
+    dash: 'M2 18 L46 32',
+    water: 'M0 82 C10 70 18 90 28 79 S37 54 41.4 60 S58 84 80 72 S94 66 100 70',
+    wing: 'M86 0 C80 14 74 34 66 46 S48 57 41.4 60 S28 92 10 100',
+    petals: makePetals(
+      [
+        { x0: 25, x1: 39, y0: 10, y1: 36 },
+        { x0: 46, x1: 58, y0: 27, y1: 49 },
+      ],
+      { x: [46, 80], y: [8, 92] },
+      { x: [6, 36], y: [8, 92] },
+    ),
+    falling: makeFalling({ x: [1, 17], y: [10, 32] }, { x: [61.5, 76.5], y: [6, 18] }),
+    drops: [
+      { left: 5.2, top: 64, size: 16 },
+      { left: 7.4, top: 72, size: 10 },
+      { left: 3.6, top: 80, size: 12 },
+      { left: 22, top: 94, size: 9 },
+    ],
+  },
+  narrow: {
+    vb: [390, 784],
+    dash: 'M0 24 L36 36',
+    water: 'M0 60 C8 53 14 64 22 57 S38 40 47 43 C51 45 49 64 60 70 S90 68 100 72',
+    wing: 'M100 38 C90 36 78 32 68 36 S54 40 47 43 S30 66 8 100',
+    petals: makePetals(
+      [
+        { x0: 23, x1: 55, y0: 5, y1: 23 },
+        { x0: 52, x1: 73, y0: 46, y1: 58 },
+      ],
+      { x: [46, 95], y: [30, 86] },
+      { x: [2, 40], y: [10, 58] },
+    ),
+    falling: makeFalling({ x: [1, 9], y: [8, 24] }, { x: [73, 79], y: [4, 12] }),
+    drops: [
+      { left: 4, top: 53, size: 14 },
+      { left: 7.5, top: 57.5, size: 9 },
+      { left: 2.5, top: 60, size: 11 },
+    ],
+  },
+};
 /*
  * 紫藤只在兩處局部點綴，都在裁切形狀後面：左上角一叢（靠邊最長、往內變短），
  * 忍的名牌與右側標題之間一小叢（中間長、兩側短）。x 是各叢內 0～1 的水平位置。
@@ -164,6 +218,8 @@ function HeroCollage() {
     delay: petalDelay,
     duration: 2600,
   });
+  const layout = useNarrow() ? LAYOUT.narrow : LAYOUT.wide;
+  const [vbW, vbH] = layout.vb;
 
   return (
     <section className='hx-hero hx-b' aria-label='義忍圖鑑'>
@@ -203,20 +259,20 @@ function HeroCollage() {
 
       {/* 拼貼用的色紙條 */}
       <div
-        className='hx-b-strip left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-[8deg] bg-[#8b3947]/85'
+        className='hx-b-strip left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-[8deg] bg-[#8b3947]/85 max-md:left-0 max-md:top-[51cqh] max-md:h-[3.6cqh] max-md:w-[26cqw]'
         style={{ animationDelay: '.5s' }}
       />
 
       {/* 義勇的斜直虛線：放在裁切形狀後面，只從形狀外露出來，不壓到人物 */}
       <svg
         className='hx-abs inset-0 size-full'
-        viewBox='0 0 1280 728'
+        viewBox={`0 0 ${vbW} ${vbH}`}
         preserveAspectRatio='none'
         aria-hidden='true'
       >
         <path
           className='[animation:hx-fade_1.2s_ease_1.2s_both]'
-          d={scalePath('M2 18 L46 32')}
+          d={scalePath(layout.dash, vbW, vbH)}
           fill='none'
           stroke='#8b3947'
           strokeWidth='1'
@@ -246,14 +302,14 @@ function HeroCollage() {
       {/* 交錯的線：水線從左下穿過義勇，紫線從右上穿過忍，在交疊處交會 */}
       <svg
         className='hx-abs inset-0 size-full'
-        viewBox='0 0 1280 728'
+        viewBox={`0 0 ${vbW} ${vbH}`}
         preserveAspectRatio='none'
         aria-hidden='true'
       >
         <path
           className='hx-draw'
           pathLength={1}
-          d={scalePath('M0 82 C10 70 18 90 28 79 S37 54 41.4 60 S58 84 80 72 S94 66 100 70')}
+          d={scalePath(layout.water, vbW, vbH)}
           fill='none'
           stroke='#3d7ca8'
           strokeWidth='2'
@@ -262,7 +318,7 @@ function HeroCollage() {
         <path
           className='hx-draw'
           pathLength={1}
-          d={scalePath('M86 0 C80 14 74 34 66 46 S48 57 41.4 60 S28 92 10 100')}
+          d={scalePath(layout.wing, vbW, vbH)}
           fill='none'
           stroke='#9372c6'
           strokeWidth='1.3'
@@ -271,11 +327,11 @@ function HeroCollage() {
       </svg>
       <BothTsuba
         size={44}
-        className='hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.6s_cubic-bezier(.2,.8,.3,1)_3.4s_both]'
+        className='hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.6s_cubic-bezier(.2,.8,.3,1)_3.4s_both] max-md:left-[calc(47cqw-22px)] max-md:top-[calc(43cqh-22px)]'
       />
 
       {/* 水滴（義勇）與花瓣（忍） */}
-      {DROPS.map((d, i) => (
+      {layout.drops.map((d, i) => (
         <svg
           key={i}
           className='hx-abs [animation:hx-sink_1s_ease_both]'
@@ -289,7 +345,7 @@ function HeroCollage() {
         </svg>
       ))}
       <div ref={petalsRef} aria-hidden='true'>
-        {PETALS.map((p, i) => (
+        {layout.petals.map((p, i) => (
           <svg
             key={i}
             className='hx-b-petal hx-abs'
@@ -305,7 +361,7 @@ function HeroCollage() {
 
       {/* 持續飄落的紫藤花瓣 */}
       <div aria-hidden='true'>
-        {FALLING.map((p, i) => (
+        {layout.falling.map((p, i) => (
           <svg
             key={i}
             className={`hx-fall ${p.drift}`}
@@ -326,20 +382,20 @@ function HeroCollage() {
 
       {/* 忍的羽織色紙條：墊在名牌膠帶底下、疊在忍的形狀上，避開上方的紫藤 */}
       <div
-        className='hx-b-strip left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-[3deg] bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80'
+        className='hx-b-strip left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-[3deg] bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80 max-md:left-[52cqw] max-md:top-[79.5cqh] max-md:h-[2.4cqh] max-md:w-[40cqw]'
         style={{ animationDelay: '1.2s' }}
       />
 
       {/* 名牌膠帶 */}
       <div
-        className='hx-b-tape left-[3.4cqw] top-[33cqh] -rotate-[5deg] text-giyu-ink'
+        className='hx-b-tape left-[3.4cqw] top-[33cqh] -rotate-[5deg] text-giyu-ink max-md:left-[1.5cqw] max-md:top-[36cqh]'
         style={{ animationDelay: '2.4s' }}
       >
         <strong>冨岡義勇</strong>
         <span className='text-[#8b3947]'>水柱｜水之呼吸</span>
       </div>
       <div
-        className='hx-b-tape left-[63cqw] top-[20.5cqh] rotate-[4deg] text-shinobu-ink'
+        className='hx-b-tape left-[63cqw] top-[20.5cqh] rotate-[4deg] text-shinobu-ink max-md:left-[56cqw] max-md:top-[74cqh]'
         style={{ animationDelay: '2.8s' }}
       >
         <strong>胡蝶忍</strong>
@@ -347,10 +403,16 @@ function HeroCollage() {
       </div>
 
       {/* 蝴蝶：一隻停在義勇形狀的斜切邊上 */}
-      <div className='hx-abs left-[36cqw] top-[5.6cqh] hx-fly-r' style={{ animationDelay: '2.6s' }}>
+      <div
+        className='hx-abs left-[36cqw] top-[5.6cqh] hx-fly-r max-md:left-[53cqw] max-md:top-[1cqh]'
+        style={{ animationDelay: '2.6s' }}
+      >
         <Butterfly size={42} colors={['#c9b3ec', '#f2b7c6']} flaps={6} delay={2.6} restAt={5.2} />
       </div>
-      <div className='hx-abs left-[73cqw] top-[42cqh] hx-fly-r' style={{ animationDelay: '3s' }}>
+      <div
+        className='hx-abs left-[73cqw] top-[42cqh] hx-fly-r max-md:left-[87cqw] max-md:top-[52cqh]'
+        style={{ animationDelay: '3s' }}
+      >
         <Butterfly
           size={28}
           colors={['#9372c6', '#e8ddfa']}
