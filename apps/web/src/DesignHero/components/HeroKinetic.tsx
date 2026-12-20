@@ -2,12 +2,18 @@ import { memo, useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import {
+  GIYU_BANDS,
   GIYU_INNER,
+  GIYU_MIDS,
   GIYU_OUTER,
+  GIYU_RAYS,
+  GIYU_TEAR_FULL,
+  SHINOBU_RING,
+  SHINOBU_TEAR_FULL,
   SHINOBU_WINGS_LEFT,
   SHINOBU_WINGS_RIGHT,
 } from '@/Items/tsubaPaths';
-import { CHAR_IMG, CHAR_RATIO, DROP, ENTRIES, seeded, useFlyIn } from './shared';
+import { CHAR_IMG, CHAR_RATIO, CONTACT_MAILTO, DROP, ENTRIES, seeded, useFlyIn } from './shared';
 
 /* 字的度量：font-size 300、基線 y=228，大寫字高約 0.71em */
 const FONT_SIZE = 300;
@@ -62,6 +68,16 @@ type WordProps = {
   className: string;
   seed: number;
 };
+
+/* 忍的鱗粉：從蝶翼範圍（viewBox 34×37 的下半部）出發，錯開起始時間與速度 */
+const dustRand = seeded(17);
+const DUST = Array.from({ length: 14 }, () => ({
+  cx: 7 + dustRand() * 20,
+  cy: 18 + dustRand() * 14,
+  r: 0.25 + dustRand() * 0.35,
+  delay: 4.8 + dustRand() * 5,
+  dur: 4 + dustRand() * 3,
+}));
 
 const particleDelay = (i: number) => 80 + i * 9;
 
@@ -177,7 +193,7 @@ function HeroKinetic() {
         word='GIYU'
         image={CHAR_IMG.giyu}
         imageRatio={CHAR_RATIO.giyu}
-        imageBox={{ x: 60, y: -40, h: 470 }}
+        imageBox={{ x: 82, y: -40, h: 470 }}
         gradient={['#1d2f57', '#2f6690', '#6aa0d8']}
         delay={1.1}
         className='left-[3cqw] top-[3cqh] w-[57cqw]'
@@ -187,7 +203,7 @@ function HeroKinetic() {
         word='SHINOBU'
         image={CHAR_IMG.shinobu}
         imageRatio={CHAR_RATIO.shinobu}
-        imageBox={{ x: 430, y: -30, h: 330 }}
+        imageBox={{ x: 385, y: -30, h: 330 }}
         gradient={['#5a49b0', '#a77fd6', '#f0aebf']}
         delay={1.8}
         className='right-[3cqw] bottom-[2cqh] w-[63cqw]'
@@ -211,9 +227,28 @@ function HeroKinetic() {
         style={{ animationDelay: '2.6s' }}
         aria-hidden='true'
       >
-        <path d={GIYU_OUTER} fill='none' stroke='#2f6690' strokeWidth='.18' />
-        <path d={GIYU_INNER} fill='rgb(255 255 255 / .45)' stroke='#8b3947' strokeWidth='.14' />
+        {/* 進場結束後整個刀鍔緩慢上下浮動；外圈虛線環另外自轉 */}
+        <g className='hx-d-float'>
+          {/* 外圈 6 段帶子：內外細條用不同深淺的藍，做出旋轉交疊的層次 */}
+          {GIYU_BANDS.map(([outer, inner], i) => (
+            <g key={i}>
+              <path d={outer} fill='rgb(106 160 216 / .16)' />
+              <path d={inner} fill='rgb(47 102 144 / .22)' />
+            </g>
+          ))}
+          <path d={GIYU_MIDS} fill='none' stroke='#2f6690' strokeWidth='.07' strokeOpacity='.6' />
+          <path d={GIYU_RAYS} fill='none' stroke='#2f6690' strokeWidth='.14' />
+          <path d={GIYU_OUTER} fill='none' stroke='#2f6690' strokeWidth='.18' />
+          <path d={GIYU_INNER} fill='rgb(255 255 255 / .45)' stroke='#8b3947' strokeWidth='.14' />
+          <path
+            d={GIYU_TEAR_FULL}
+            fill='rgb(106 160 216 / .35)'
+            stroke='#2f6690'
+            strokeWidth='.08'
+          />
+        </g>
         <circle
+          className='hx-d-orbit'
           cx='12'
           cy='12'
           r='11.4'
@@ -221,6 +256,24 @@ function HeroKinetic() {
           stroke='#2f6690'
           strokeWidth='.05'
           strokeDasharray='.4 .6'
+        />
+      </svg>
+      {/* 刀鍔下方週期性滴落的水滴與落點漣漪 */}
+      <svg
+        className='hx-abs left-[62.2cqw] top-[24cqh] h-[22cqh] w-[4cqw] overflow-visible'
+        viewBox='0 0 40 120'
+        aria-hidden='true'
+      >
+        <path className='hx-d-drip' d={DROP} transform='translate(20 14)' fill='#6aa0d8' />
+        <ellipse
+          className='hx-d-ripple'
+          cx='20'
+          cy='112'
+          rx='18'
+          ry='4'
+          fill='none'
+          stroke='#6aa0d8'
+          strokeWidth='1'
         />
       </svg>
       {[
@@ -260,18 +313,81 @@ function HeroKinetic() {
         style={{ animationDelay: '3s' }}
         aria-hidden='true'
       >
-        <path
-          d={SHINOBU_WINGS_LEFT}
-          fill='rgb(255 255 255 / .5)'
-          stroke='#a77fd6'
-          strokeWidth='.16'
-        />
-        <path
-          d={SHINOBU_WINGS_RIGHT}
-          fill='rgb(240 174 191 / .35)'
-          stroke='#a77fd6'
-          strokeWidth='.16'
-        />
+        {/* 和義勇的刀鍔錯開相位浮動，兩邊不會同步上下 */}
+        <g className='hx-d-float' style={{ animationDelay: '7.4s' }}>
+          {/* 翅膀（含內層與翅脈）往中心收合再張開，中央橢圓環不動 */}
+          <g className='hx-d-flap'>
+            <path
+              d={SHINOBU_WINGS_LEFT}
+              fill='rgb(255 255 255 / .5)'
+              stroke='#a77fd6'
+              strokeWidth='.16'
+            />
+            <path
+              d={SHINOBU_WINGS_RIGHT}
+              fill='rgb(240 174 191 / .35)'
+              stroke='#a77fd6'
+              strokeWidth='.16'
+            />
+            {/* 翅膀內層：同一組翅膀往中心縮小，疊出兩層翅面；再加四條翅脈 */}
+            <g transform='translate(12 12) scale(.62) translate(-12 -12)'>
+              <path
+                d={SHINOBU_WINGS_LEFT}
+                fill='rgb(167 127 214 / .14)'
+                stroke='#a77fd6'
+                strokeWidth='.18'
+                strokeOpacity='.7'
+              />
+              <path
+                d={SHINOBU_WINGS_RIGHT}
+                fill='rgb(240 174 191 / .3)'
+                stroke='#a77fd6'
+                strokeWidth='.18'
+                strokeOpacity='.7'
+              />
+            </g>
+            <path
+              d='M12 12L4.6 4.6M12 12L19.4 4.6M12 12L4.6 19.4M12 12L19.4 19.4'
+              stroke='#a77fd6'
+              strokeWidth='.07'
+              strokeOpacity='.6'
+            />
+          </g>
+          {/* 中央橢圓環蓋住翅膀交叉處，環裡是水滴孔（官方刀鍔結構） */}
+          <ellipse
+            cx={SHINOBU_RING.cx}
+            cy={SHINOBU_RING.cy}
+            rx={SHINOBU_RING.rx}
+            ry={SHINOBU_RING.ry}
+            fill='rgb(255 255 255 / .75)'
+            stroke='#5a49b0'
+            strokeWidth='.16'
+          />
+          <path
+            d={SHINOBU_TEAR_FULL}
+            fill='rgb(240 174 191 / .6)'
+            stroke='#a77fd6'
+            strokeWidth='.08'
+          />
+        </g>
+      </svg>
+      {/* 蝶翼周圍持續往上飄散的鱗粉，和義勇那側往下落的水滴對稱 */}
+      <svg
+        className='hx-abs left-[calc(34cqw-4cqh)] top-[38cqh] h-[37cqh] w-[34cqh] overflow-visible'
+        viewBox='0 0 34 37'
+        aria-hidden='true'
+      >
+        {DUST.map((d, i) => (
+          <circle
+            key={i}
+            className={i % 2 ? 'hx-d-dust is-left' : 'hx-d-dust'}
+            cx={d.cx}
+            cy={d.cy}
+            r={d.r}
+            fill={i % 3 ? '#a77fd6' : '#f0aebf'}
+            style={{ animationDelay: `${d.delay}s`, animationDuration: `${d.dur}s` }}
+          />
+        ))}
       </svg>
       <p
         className='hx-d-cn left-[48cqw] top-[56cqh] flex items-baseline gap-4 text-[2.4cqw] tracking-[.16em] text-shinobu-ink'
@@ -281,6 +397,20 @@ function HeroKinetic() {
         <span className='text-[max(12px,.9cqw)] font-normal tracking-[.3em] text-[#9b6aa8]'>
           蟲柱｜蟲之呼吸
         </span>
+      </p>
+
+      {/*
+       * 字母裡透出的是動畫版官方圖。只寫版權表記會讓人誤以為這是官方網站，
+       * 所以要明講本站非官方、圖片屬官方所有，並留下侵權撤除的管道
+       */}
+      <p className='hx-d-credit'>
+        本站為非官方粉絲網站，角色圖片版權為官方所有
+        <br />
+        ©吾峠呼世晴／集英社・アニプレックス・ufotable
+        <br />
+        如有侵權疑慮，請
+        <a href={CONTACT_MAILTO}>來信告知</a>
+        ，將立即移除
       </p>
 
       {/* 品牌與入口 */}

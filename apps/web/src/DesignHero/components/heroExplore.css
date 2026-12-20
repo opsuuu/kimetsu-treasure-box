@@ -985,3 +985,148 @@
   font-weight: 600;
   animation: hx-fade 0.9s ease both;
 }
+
+/* D 進場結束後的持續動態：只在刀鍔區，幅度小、週期長，不搶大字 */
+@keyframes hx-d-float {
+  50% {
+    transform: translateY(-0.35px);
+  }
+}
+.hx-d-float {
+  animation: hx-d-float 6s ease-in-out 4.4s infinite;
+}
+@keyframes hx-d-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hx-d-orbit {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: hx-d-orbit 40s linear 4.2s infinite;
+}
+/* 水滴與漣漪共用同一個週期：水滴在 55% 落地，漣漪接著擴散 */
+@keyframes hx-d-drip {
+  0%,
+  8% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  55% {
+    opacity: 0.85;
+    translate: 0 92px;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    translate: 0 92px;
+  }
+}
+.hx-d-drip {
+  opacity: 0;
+  animation: hx-d-drip 3.6s cubic-bezier(0.55, 0, 0.9, 0.5) 4.6s infinite;
+}
+@keyframes hx-d-ripple {
+  0%,
+  55% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  58% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.hx-d-ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: hx-d-ripple 3.6s ease-out 4.6s infinite;
+}
+/* 蝶翼開合：以刀鍔中心為軸左右收合，停頓較長，像停著的蝴蝶偶爾拍翅 */
+@keyframes hx-d-flap {
+  0%,
+  60%,
+  100% {
+    transform: scaleX(1);
+  }
+  70% {
+    transform: scaleX(0.45);
+  }
+  80% {
+    transform: scaleX(1);
+  }
+  86% {
+    transform: scaleX(0.7);
+  }
+}
+.hx-d-flap {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: hx-d-flap 4.5s ease-in-out 4.8s infinite;
+}
+.hx-d-credit {
+  position: absolute;
+  right: 3cqw;
+  bottom: calc(53cqh + 8px);
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: 4px;
+  /* 墊一層半透明底，避免背後的格線與水滴穿過字 */
+  background: rgb(241 242 251 / 0.85);
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: right;
+  color: rgb(70 68 108 / 0.65);
+  white-space: nowrap;
+  animation: hx-fade 1s ease 3.6s both;
+}
+.hx-d-credit a {
+  color: #36335e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.hx-d-credit a:hover {
+  color: #5a49b0;
+}
+/* 忍的鱗粉：往上飄並淡出，單數顆往左偏、雙數顆往右偏 */
+@keyframes hx-d-dust {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    translate: 2px -14px;
+  }
+}
+@keyframes hx-d-dust-left {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    translate: -2px -14px;
+  }
+}
+.hx-d-dust {
+  opacity: 0;
+  animation: hx-d-dust 5s ease-out infinite;
+}
+.hx-d-dust.is-left {
+  animation-name: hx-d-dust-left;
+}
