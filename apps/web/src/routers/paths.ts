@@ -26,4 +26,6 @@ export const ROUTE_PATTERNS = {
   CHARACTER_DETAIL: '/characters/:slug',
   FAVORITES: '/favorites',
   ABOUT: '/about',
+  // Hero 視覺探索頁，只在 dev 註冊（見 meta.ts）
+  DESIGN_HERO: '/design/hero',
 };

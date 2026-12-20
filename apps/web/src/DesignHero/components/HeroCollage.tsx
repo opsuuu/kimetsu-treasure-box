@@ -1,0 +1,397 @@
+import { memo } from 'react';
+import { Link } from 'react-router';
+import { ArrowRight } from 'lucide-react';
+import { BothTsuba, Butterfly, GiyuTsuba, Seigaiha, ShinobuTsuba, Wisteria } from './motifs';
+import { CHAR_IMG, DROP, ENTRIES, PETAL, scalePath, seeded, useFlyIn } from './shared';
+
+/*
+ * 兩個裁切形狀（objectBoundingBox 座標）：
+ * 義勇是上緣一刀斜切、兩側像水流的形狀；忍是帶缺口的蝶翼形。
+ */
+const CLIP_GIYU =
+  'M0.12 0.1 L0.93 0 C0.99 0.22 0.91 0.44 0.97 0.62 C1.02 0.8 0.87 0.98 0.62 0.995 C0.4 1.01 0.18 0.96 0.08 0.83 C-0.01 0.7 0.06 0.52 0.03 0.36 C0.01 0.24 0.05 0.15 0.12 0.1Z';
+const CLIP_SHINOBU =
+  'M0.05 0.55 C0 0.3 0.12 0.04 0.38 0.02 C0.62 0 0.86 0.08 0.97 0.3 C1.03 0.45 0.92 0.6 0.8 0.66 C0.9 0.78 0.86 0.96 0.66 0.99 C0.45 1.02 0.28 0.92 0.2 0.82 C0.1 0.74 0.07 0.65 0.05 0.55Z';
+
+/* 版權聲明「來信告知」的收件信箱，主旨預先帶好方便辨認 */
+const CONTACT_MAILTO = `mailto:wendy229880@gmail.com?subject=${encodeURIComponent('義忍圖鑑：圖片版權聯絡')}`;
+
+const rnd = seeded(42);
+/* 兩人臉部的範圍（cqw／cqh），花瓣落點要避開 */
+const FACES = [
+  { x0: 25, x1: 39, y0: 10, y1: 36 },
+  { x0: 46, x1: 58, y0: 27, y1: 49 },
+];
+const onFace = (left: number, top: number) =>
+  FACES.some((f) => left > f.x0 - 1.5 && left < f.x1 && top > f.y0 - 2 && top < f.y1);
+const PETALS = Array.from({ length: 16 }, (_, i) => {
+  const pick = (): { left: number; top: number } => {
+    const spot = { left: i < 11 ? 46 + rnd() * 34 : 6 + rnd() * 30, top: 8 + rnd() * 84 };
+    return onFace(spot.left, spot.top) ? pick() : spot;
+  };
+  const { left, top } = pick();
+  return {
+    left,
+    top,
+    rot: rnd() * 360,
+    size: 10 + rnd() * 10,
+    color: ['#e8b7cc', '#cdb8f0', '#f3d2de', '#b9a2e6'][i % 4],
+  };
+});
+/*
+ * 持續飄落的紫藤花瓣：從兩叢紫藤底下落下，x 範圍避開兩人的臉。
+ * 進場（約 2.5 秒）後才開始，每片的週期與起始時間錯開，看起來不會成群一起掉。
+ */
+const fall = seeded(77);
+const FALLING = Array.from({ length: 16 }, (_, i) => {
+  const corner = i % 2 === 0;
+  return {
+    left: corner ? 1 + fall() * 16 : 61.5 + fall() * 15,
+    top: corner ? 10 + fall() * 22 : 6 + fall() * 12,
+    size: 7 + fall() * 5,
+    duration: 9 + fall() * 7,
+    delay: 2.5 + fall() * 9,
+    drift: i % 4 < 2 ? 'hx-fall-r' : 'hx-fall-l',
+    color: ['#cdb8f0', '#b9a2e6', '#e3d6f8', '#a58fe6'][i % 4],
+  };
+});
+
+const DROPS = [
+  { left: 5.2, top: 64, size: 16 },
+  { left: 7.4, top: 72, size: 10 },
+  { left: 3.6, top: 80, size: 12 },
+  { left: 22, top: 94, size: 9 },
+];
+/*
+ * 紫藤只在兩處局部點綴，都在裁切形狀後面：左上角一叢（靠邊最長、往內變短），
+ * 忍的名牌與右側標題之間一小叢（中間長、兩側短）。x 是各叢內 0～1 的水平位置。
+ */
+const cornerLength = (x: number) => 1 - x * 0.8;
+const archLength = (x: number) => 0.35 + 0.65 * Math.sin(Math.PI * x);
+
+const petalFrom = (i: number) => ({ x: (i % 2 ? 1 : -1) * 60, y: -260 - (i % 5) * 40, r: -160 });
+const petalDelay = (i: number) => 2000 + i * 140;
+
+const TAGS = [
+  { ...ENTRIES.giyu, mark: <GiyuTsuba size={18} />, rot: -2.5 },
+  { ...ENTRIES.both, mark: <BothTsuba size={18} />, rot: 1.5 },
+  { ...ENTRIES.shinobu, mark: <ShinobuTsuba size={18} />, rot: -1 },
+];
+
+/* 浪頭：往前捲起的一道浪，最後一筆往內收成漩渦（座標以 435×597 的形狀框為準） */
+const WAVE_CRESTS = [
+  'M-20 520 C40 470 110 462 160 496 C190 517 180 552 152 548 C130 545 128 520 148 516',
+  'M120 560 C190 500 280 492 335 530 C368 553 356 592 326 586 C302 581 300 553 322 549',
+  'M280 600 C330 548 400 540 450 568',
+];
+
+/** 義勇形狀的底紋：上段是平穩的水流線，往下越來越密，底部捲起浪頭（進場時從左側捲進來） */
+function GiyuWaves() {
+  return (
+    <svg
+      className='absolute inset-0 size-full'
+      viewBox='0 0 435 597'
+      preserveAspectRatio='xMidYMax slice'
+      aria-hidden='true'
+    >
+      <defs>
+        <pattern id='hx-b-flow' width='96' height='26' patternUnits='userSpaceOnUse'>
+          <path
+            d='M0 9C16 3 32 3 48 9S80 15 96 9M-48 22C-32 16 -16 16 0 22S32 28 48 22S80 16 96 22'
+            fill='none'
+            stroke='#fff'
+            strokeWidth='1.1'
+            strokeLinecap='round'
+          />
+        </pattern>
+        <linearGradient id='hx-b-flow-fade' x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stopColor='#fff' stopOpacity='.15' />
+          <stop offset='.7' stopColor='#fff' stopOpacity='.75' />
+        </linearGradient>
+        <mask id='hx-b-flow-mask'>
+          <rect width='435' height='597' fill='url(#hx-b-flow-fade)' />
+        </mask>
+      </defs>
+      <rect width='435' height='597' fill='url(#hx-b-flow)' mask='url(#hx-b-flow-mask)' />
+      <g
+        transform='translate(30 -110)'
+        fill='rgb(255 255 255 / .42)'
+        stroke='#fff'
+        strokeWidth='2'
+        strokeLinecap='round'
+      >
+        {WAVE_CRESTS.map((d, i) => (
+          <g key={i} className='hx-b-crest-roll' style={{ animationDelay: `${1.3 + i * 0.28}s` }}>
+            <path
+              className='hx-b-crest'
+              pathLength={1}
+              d={d}
+              opacity={0.9 - i * 0.15}
+              style={{ animationDelay: `${1.3 + i * 0.28}s, ${2.3 + i * 0.28}s` }}
+            />
+          </g>
+        ))}
+      </g>
+      <g
+        transform='translate(30 -110)'
+        fill='none'
+        stroke='#2f6690'
+        strokeWidth='1'
+        opacity='.35'
+        strokeLinecap='round'
+        className='[animation:hx-fade_1s_ease_2.4s_both]'
+      >
+        <path d='M-10 540 C60 500 120 498 170 520' />
+        <path d='M100 585 C180 540 260 536 330 560' />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * B. Organic Collage：兩人各被裁成一個有機形狀，錯位疊在一起，留白很多。
+ * 水線（義勇）和紫色曲線（忍）從兩端穿過各自的形狀，在兩個形狀交疊處交會，交會點蓋上共同刀鍔。
+ */
+function HeroCollage() {
+  const petalsRef = useFlyIn<HTMLDivElement>('.hx-b-petal', {
+    from: petalFrom,
+    delay: petalDelay,
+    duration: 2600,
+  });
+
+  return (
+    <section className='hx-hero hx-b' aria-label='義忍圖鑑'>
+      <svg width='0' height='0' className='absolute' aria-hidden='true'>
+        <defs>
+          <clipPath id='hx-b-clip-g' clipPathUnits='objectBoundingBox'>
+            <path d={CLIP_GIYU} />
+          </clipPath>
+          <clipPath id='hx-b-clip-s' clipPathUnits='objectBoundingBox'>
+            <path d={CLIP_SHINOBU} />
+          </clipPath>
+        </defs>
+      </svg>
+
+      {/* 背景：青海波＋局部點綴、持續擺動的紫藤（沿用 Living Archive 的背景母題） */}
+      <Seigaiha id='hx-b-sg' color='rgba(90,140,180,.16)' />
+      <Wisteria
+        className='hx-b-wis hx-b-wis-corner'
+        width={260}
+        height={330}
+        count={13}
+        seed={23}
+        lengthAt={cornerLength}
+        branch={false}
+        sway
+      />
+      <Wisteria
+        className='hx-b-wis hx-b-wis-mid'
+        width={260}
+        height={190}
+        count={11}
+        seed={31}
+        lengthAt={archLength}
+        branch={false}
+        sway
+      />
+
+      {/* 拼貼用的色紙條 */}
+      <div
+        className='hx-b-strip left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-[8deg] bg-[#8b3947]/85'
+        style={{ animationDelay: '.5s' }}
+      />
+
+      {/* 義勇的斜直虛線：放在裁切形狀後面，只從形狀外露出來，不壓到人物 */}
+      <svg
+        className='hx-abs inset-0 size-full'
+        viewBox='0 0 1280 728'
+        preserveAspectRatio='none'
+        aria-hidden='true'
+      >
+        <path
+          className='[animation:hx-fade_1.2s_ease_1.2s_both]'
+          d={scalePath('M2 18 L46 32')}
+          fill='none'
+          stroke='#8b3947'
+          strokeWidth='1'
+          strokeDasharray='6 8'
+          opacity='.6'
+        />
+      </svg>
+
+      {/* 義勇 */}
+      {/* 底色與人物分兩層：只有底色在兩人交疊的一側淡出，人物保持完整 */}
+      <div className='hx-b-shape-wrap hx-b-g'>
+        <div className='hx-b-shape hx-b-bg' style={{ animationDelay: '.2s' }}>
+          <GiyuWaves />
+        </div>
+        <div className='hx-b-shape' style={{ animationDelay: '.2s' }}>
+          <img src={CHAR_IMG.giyu} alt='冨岡義勇' />
+        </div>
+      </div>
+      {/* 忍 */}
+      <div className='hx-b-shape-wrap hx-b-s'>
+        <div className='hx-b-shape hx-b-bg' />
+        <div className='hx-b-shape'>
+          <img src={CHAR_IMG.shinobu} alt='胡蝶忍' />
+        </div>
+      </div>
+
+      {/* 交錯的線：水線從左下穿過義勇，紫線從右上穿過忍，在交疊處交會 */}
+      <svg
+        className='hx-abs inset-0 size-full'
+        viewBox='0 0 1280 728'
+        preserveAspectRatio='none'
+        aria-hidden='true'
+      >
+        <path
+          className='hx-draw'
+          pathLength={1}
+          d={scalePath('M0 82 C10 70 18 90 28 79 S37 54 41.4 60 S58 84 80 72 S94 66 100 70')}
+          fill='none'
+          stroke='#3d7ca8'
+          strokeWidth='2'
+          style={{ animationDelay: '1.6s' }}
+        />
+        <path
+          className='hx-draw'
+          pathLength={1}
+          d={scalePath('M86 0 C80 14 74 34 66 46 S48 57 41.4 60 S28 92 10 100')}
+          fill='none'
+          stroke='#9372c6'
+          strokeWidth='1.3'
+          style={{ animationDelay: '1.9s' }}
+        />
+      </svg>
+      <BothTsuba
+        size={44}
+        className='hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.6s_cubic-bezier(.2,.8,.3,1)_3.4s_both]'
+      />
+
+      {/* 水滴（義勇）與花瓣（忍） */}
+      {DROPS.map((d, i) => (
+        <svg
+          key={i}
+          className='hx-abs [animation:hx-sink_1s_ease_both]'
+          style={{ left: `${d.left}cqw`, top: `${d.top}cqh`, animationDelay: `${1.8 + i * 0.2}s` }}
+          width={d.size}
+          height={d.size * 1.4}
+          viewBox='-6 -10 12 18'
+          aria-hidden='true'
+        >
+          <path d={DROP} fill='#6aa0c0' opacity='.75' />
+        </svg>
+      ))}
+      <div ref={petalsRef} aria-hidden='true'>
+        {PETALS.map((p, i) => (
+          <svg
+            key={i}
+            className='hx-b-petal hx-abs'
+            style={{ left: `${p.left}cqw`, top: `${p.top}cqh`, rotate: `${p.rot}deg` }}
+            width={p.size}
+            height={p.size}
+            viewBox='-7 -7 14 14'
+          >
+            <path d={PETAL} fill={p.color} opacity='.9' />
+          </svg>
+        ))}
+      </div>
+
+      {/* 持續飄落的紫藤花瓣 */}
+      <div aria-hidden='true'>
+        {FALLING.map((p, i) => (
+          <svg
+            key={i}
+            className={`hx-fall ${p.drift}`}
+            style={{
+              left: `${p.left}cqw`,
+              top: `${p.top}cqh`,
+              animationDuration: `${p.duration}s`,
+              animationDelay: `${p.delay}s`,
+            }}
+            width={p.size}
+            height={p.size}
+            viewBox='-7 -7 14 14'
+          >
+            <path d={PETAL} fill={p.color} />
+          </svg>
+        ))}
+      </div>
+
+      {/* 忍的羽織色紙條：墊在名牌膠帶底下、疊在忍的形狀上，避開上方的紫藤 */}
+      <div
+        className='hx-b-strip left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-[3deg] bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80'
+        style={{ animationDelay: '1.2s' }}
+      />
+
+      {/* 名牌膠帶 */}
+      <div
+        className='hx-b-tape left-[3.4cqw] top-[33cqh] -rotate-[5deg] text-giyu-ink'
+        style={{ animationDelay: '2.4s' }}
+      >
+        <strong>冨岡義勇</strong>
+        <span className='text-[#8b3947]'>水柱｜水之呼吸</span>
+      </div>
+      <div
+        className='hx-b-tape left-[63cqw] top-[20.5cqh] rotate-[4deg] text-shinobu-ink'
+        style={{ animationDelay: '2.8s' }}
+      >
+        <strong>胡蝶忍</strong>
+        <span className='text-[#9b6aa8]'>蟲柱｜蟲之呼吸</span>
+      </div>
+
+      {/* 蝴蝶：一隻停在義勇形狀的斜切邊上 */}
+      <div className='hx-abs left-[36cqw] top-[5.6cqh] hx-fly-r' style={{ animationDelay: '2.6s' }}>
+        <Butterfly size={42} colors={['#c9b3ec', '#f2b7c6']} flaps={6} delay={2.6} restAt={5.2} />
+      </div>
+      <div className='hx-abs left-[73cqw] top-[42cqh] hx-fly-r' style={{ animationDelay: '3s' }}>
+        <Butterfly
+          size={28}
+          colors={['#9372c6', '#e8ddfa']}
+          flaps={5}
+          delay={3}
+          restAt={5.6}
+          restPeriod={2.6}
+        />
+      </div>
+
+      {/*
+       * 角色圖片的版權聲明：兩張都是動畫版的官方圖。只寫版權表記會讓人誤以為這是官方網站，
+       * 所以要明講本站非官方、圖片屬官方所有，並留下侵權撤除的管道
+       */}
+      <p className='hx-b-credit'>
+        本站為非官方粉絲網站，角色圖片版權為官方所有
+        <br />
+        ©吾峠呼世晴／集英社・アニプレックス・ufotable
+        <br />
+        如有侵權疑慮，請
+        <a href={CONTACT_MAILTO}>來信告知</a>
+        ，將立即移除
+      </p>
+
+      {/* 標題與入口 */}
+      <h1 className='hx-b-title'>義忍圖鑑</h1>
+      <p className='hx-b-sub'>冨岡義勇 × 胡蝶忍　周邊收藏典藏</p>
+      <nav className='hx-b-tags' aria-label='收藏圖鑑入口'>
+        {TAGS.map((t, i) => (
+          <Link
+            key={t.to}
+            to={t.to}
+            className='hx-b-tag'
+            style={{ rotate: `${t.rot}deg`, animationDelay: `${3.8 + i * 0.2}s` }}
+          >
+            {t.mark}
+            {t.label}
+            <ArrowRight className='hx-arrow' size={14} strokeWidth={1.4} aria-hidden='true' />
+          </Link>
+        ))}
+        <Link to={ENTRIES.all.to} className='hx-b-cta'>
+          {ENTRIES.all.label}
+          <ArrowRight size={14} strokeWidth={1.4} aria-hidden='true' />
+        </Link>
+      </nav>
+    </section>
+  );
+}
+
+export default memo(HeroCollage);

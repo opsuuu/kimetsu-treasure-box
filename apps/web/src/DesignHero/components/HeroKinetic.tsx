@@ -1,0 +1,321 @@
+import { memo, useEffect, useId, useState } from 'react';
+import { Link } from 'react-router';
+import { ArrowRight } from 'lucide-react';
+import {
+  GIYU_INNER,
+  GIYU_OUTER,
+  SHINOBU_WINGS_LEFT,
+  SHINOBU_WINGS_RIGHT,
+} from '@/Items/tsubaPaths';
+import { CHAR_IMG, CHAR_RATIO, DROP, ENTRIES, seeded, useFlyIn } from './shared';
+
+/* 字的度量：font-size 300、基線 y=228，大寫字高約 0.71em */
+const FONT_SIZE = 300;
+const BASELINE = 228;
+const CAP_TOP = BASELINE - FONT_SIZE * 0.72;
+const TRACK = 6;
+const FONT = `800 ${FONT_SIZE}px "Geist Variable"`;
+
+/** 字型載入前先用估計的字寬，載入後用 canvas 量真正的字寬，讓每個字母能單獨做動畫 */
+function useLetterX(word: string) {
+  const estimate = (w: string) => {
+    let x = 0;
+    return w.split('').map((ch) => {
+      const at = x;
+      x += (ch === 'I' ? 0.3 : 0.7) * FONT_SIZE + TRACK;
+      return { ch, x: at, w: (ch === 'I' ? 0.3 : 0.7) * FONT_SIZE };
+    });
+  };
+  const [letters, setLetters] = useState(() => estimate(word));
+  useEffect(() => {
+    let alive = true;
+    void document.fonts.load(FONT).then(() => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      if (!ctx || !alive) return;
+      ctx.font = FONT;
+      let x = 0;
+      setLetters(
+        word.split('').map((ch) => {
+          const w = ctx.measureText(ch).width;
+          const at = x;
+          x += w + TRACK;
+          return { ch, x: at, w };
+        }),
+      );
+    });
+    return () => {
+      alive = false;
+    };
+  }, [word]);
+  const last = letters[letters.length - 1];
+  return { letters, width: last.x + last.w };
+}
+
+type WordProps = {
+  word: string;
+  image: string;
+  imageRatio: number;
+  /** 人物圖在字裡的位置與高度（字的座標） */
+  imageBox: { x: number; y: number; h: number };
+  gradient: [string, string, string];
+  delay: number;
+  className: string;
+  seed: number;
+};
+
+const particleDelay = (i: number) => 80 + i * 9;
+
+/**
+ * 一個大字：每個字母各自一組，底色是角色的漸層，人物圖只透過字母的形狀露出來。
+ * 粒子先從四周聚到字母的位置，字母接著一個一個落定。
+ */
+function KineticWord({
+  word,
+  image,
+  imageRatio,
+  imageBox,
+  gradient,
+  delay,
+  className,
+  seed,
+}: WordProps) {
+  const uid = useId();
+  const { letters, width } = useLetterX(word);
+  const height = BASELINE + 20;
+
+  const r = seeded(seed);
+  const particles = Array.from({ length: 70 }, (_, i) => {
+    const l = letters[i % letters.length];
+    return {
+      cx: l.x + r() * l.w,
+      cy: CAP_TOP + r() * (BASELINE - CAP_TOP),
+      r: 2 + r() * 4,
+      fx: (r() - 0.5) * 1400,
+      fy: (r() - 0.5) * 700,
+    };
+  });
+  const particlesRef = useFlyIn<SVGGElement>('circle', {
+    from: (i) => ({ x: particles[i].fx, y: particles[i].fy, s: 0.4 }),
+    delay: particleDelay,
+    duration: 1500,
+    fadeOutAt: 1500,
+  });
+
+  return (
+    <svg
+      className={`hx-d-word ${className}`}
+      viewBox={`-10 0 ${width + 20} ${height}`}
+      aria-hidden='true'
+    >
+      <defs>
+        <linearGradient id={`${uid}g`} x1='0' y1='0' x2='1' y2='1'>
+          <stop offset='0' stopColor={gradient[0]} />
+          <stop offset='.55' stopColor={gradient[1]} />
+          <stop offset='1' stopColor={gradient[2]} />
+        </linearGradient>
+        {letters.map((l, i) => (
+          <clipPath key={i} id={`${uid}c${i}`}>
+            <text
+              x={l.x}
+              y={BASELINE}
+              fontSize={FONT_SIZE}
+              fontWeight={800}
+              fontFamily='Geist Variable'
+            >
+              {l.ch}
+            </text>
+          </clipPath>
+        ))}
+      </defs>
+      {letters.map((l, i) => (
+        <g key={i} className='hx-d-letter' style={{ animationDelay: `${delay + i * 0.13}s` }}>
+          <g clipPath={`url(#${uid}c${i})`}>
+            <rect x={l.x - 20} y='0' width={l.w + 40} height={height} fill={`url(#${uid}g)`} />
+            <image
+              href={image}
+              x={imageBox.x}
+              y={imageBox.y}
+              height={imageBox.h}
+              width={imageBox.h * imageRatio}
+              opacity='.62'
+              style={{ mixBlendMode: 'luminosity' }}
+            />
+          </g>
+          <text
+            x={l.x}
+            y={BASELINE}
+            fontSize={FONT_SIZE}
+            fontWeight={800}
+            fontFamily='Geist Variable'
+            fill='none'
+            stroke='#fff'
+            strokeOpacity='.7'
+            strokeWidth='1.5'
+          >
+            {l.ch}
+          </text>
+        </g>
+      ))}
+      <g ref={particlesRef}>
+        {particles.map((p, i) => (
+          <circle key={i} cx={p.cx} cy={p.cy} r={p.r} fill={gradient[i % 2 ? 1 : 2]} opacity='0' />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * D. Kinetic Typography：GIYU 與 SHINOBU 兩個大字就是主視覺，左上、右下對角錯開。
+ * 人物圖只從字母裡透出來；六角形（義勇刀鍔外框）、水滴、蝶翼（忍刀鍔）等幾何形在字之間定位。
+ */
+function HeroKinetic() {
+  return (
+    <section className='hx-hero hx-d' aria-label='義忍圖鑑'>
+      <h2 className='sr-only'>GIYU × SHINOBU</h2>
+      <KineticWord
+        word='GIYU'
+        image={CHAR_IMG.giyu}
+        imageRatio={CHAR_RATIO.giyu}
+        imageBox={{ x: 60, y: -40, h: 470 }}
+        gradient={['#1d2f57', '#2f6690', '#6aa0d8']}
+        delay={1.1}
+        className='left-[3cqw] top-[3cqh] w-[57cqw]'
+        seed={3}
+      />
+      <KineticWord
+        word='SHINOBU'
+        image={CHAR_IMG.shinobu}
+        imageRatio={CHAR_RATIO.shinobu}
+        imageBox={{ x: 430, y: -30, h: 330 }}
+        gradient={['#5a49b0', '#a77fd6', '#f0aebf']}
+        delay={1.8}
+        className='right-[3cqw] bottom-[2cqh] w-[63cqw]'
+        seed={9}
+      />
+
+      {/* 對角之間的細線與刻度 */}
+      <div
+        className='hx-d-rule left-0 right-0 top-[47cqh] bg-[#5a49b0]/25'
+        style={{ animationDelay: '.3s' }}
+      />
+      <div
+        className='hx-d-rule left-[62cqw] top-[6cqh] h-[38cqh]! w-px bg-[#5a49b0]/20'
+        style={{ animationDelay: '.5s' }}
+      />
+
+      {/* 義勇的幾何：六角外框＋水滴 */}
+      <svg
+        className='hx-abs left-[66cqw] top-[7cqh] h-[34cqh] w-[34cqh] hx-d-spin'
+        viewBox='0 0 24 24'
+        style={{ animationDelay: '2.6s' }}
+        aria-hidden='true'
+      >
+        <path d={GIYU_OUTER} fill='none' stroke='#2f6690' strokeWidth='.18' />
+        <path d={GIYU_INNER} fill='rgb(255 255 255 / .45)' stroke='#8b3947' strokeWidth='.14' />
+        <circle
+          cx='12'
+          cy='12'
+          r='11.4'
+          fill='none'
+          stroke='#2f6690'
+          strokeWidth='.05'
+          strokeDasharray='.4 .6'
+        />
+      </svg>
+      {[
+        { left: 63.4, top: 30, s: 1.4, d: 2.9 },
+        { left: 61.6, top: 36, s: 0.9, d: 3.05 },
+        { left: 64.6, top: 39, s: 0.7, d: 3.2 },
+      ].map((p, i) => (
+        <svg
+          key={i}
+          className='hx-abs [animation:hx-sink_.9s_cubic-bezier(.16,1,.3,1)_both]'
+          style={{ left: `${p.left}cqw`, top: `${p.top}cqh`, animationDelay: `${p.d}s` }}
+          width={14 * p.s}
+          height={20 * p.s}
+          viewBox='-6 -10 12 18'
+          aria-hidden='true'
+        >
+          <path d={DROP} fill='#6aa0d8' opacity='.8' />
+        </svg>
+      ))}
+      <p
+        className='hx-d-cn left-[89cqw] top-[9cqh] text-[2.4cqw] tracking-[.16em] text-giyu-ink [writing-mode:vertical-rl]'
+        style={{ animationDelay: '3.3s' }}
+      >
+        冨岡義勇
+      </p>
+      <p
+        className='hx-d-cn left-[86.4cqw] top-[10cqh] text-[max(12px,.9cqw)] font-normal tracking-[.3em] text-[#8b3947] [writing-mode:vertical-rl]'
+        style={{ animationDelay: '3.5s' }}
+      >
+        水柱｜水之呼吸
+      </p>
+
+      {/* 忍的幾何：蝶翼 */}
+      <svg
+        className='hx-abs left-[34cqw] top-[49cqh] h-[26cqh] w-[26cqh] hx-d-spin'
+        viewBox='0 0 24 24'
+        style={{ animationDelay: '3s' }}
+        aria-hidden='true'
+      >
+        <path
+          d={SHINOBU_WINGS_LEFT}
+          fill='rgb(255 255 255 / .5)'
+          stroke='#a77fd6'
+          strokeWidth='.16'
+        />
+        <path
+          d={SHINOBU_WINGS_RIGHT}
+          fill='rgb(240 174 191 / .35)'
+          stroke='#a77fd6'
+          strokeWidth='.16'
+        />
+      </svg>
+      <p
+        className='hx-d-cn left-[48cqw] top-[56cqh] flex items-baseline gap-4 text-[2.4cqw] tracking-[.16em] text-shinobu-ink'
+        style={{ animationDelay: '3.6s' }}
+      >
+        胡蝶忍
+        <span className='text-[max(12px,.9cqw)] font-normal tracking-[.3em] text-[#9b6aa8]'>
+          蟲柱｜蟲之呼吸
+        </span>
+      </p>
+
+      {/* 品牌與入口 */}
+      <div className='hx-d-brand'>
+        <h1>義忍圖鑑</h1>
+        <p>冨岡義勇 × 胡蝶忍　周邊收藏典藏</p>
+        <nav className='hx-d-entries' aria-label='收藏圖鑑入口'>
+          {[
+            { key: 'GIYU', ...ENTRIES.giyu, color: 'text-giyu-ink' },
+            { key: 'BOTH', ...ENTRIES.both, color: 'text-both-ink' },
+            { key: 'SHINOBU', ...ENTRIES.shinobu, color: 'text-shinobu-ink' },
+          ].map((e, i) => (
+            <Link
+              key={e.key}
+              to={e.to}
+              className='hx-d-entry'
+              style={{ animationDelay: `${3.9 + i * 0.15}s` }}
+            >
+              <b className={e.color}>{e.key}</b>
+              {e.label}
+              <ArrowRight className='hx-arrow' size={14} strokeWidth={1.6} aria-hidden='true' />
+            </Link>
+          ))}
+          <Link
+            to={ENTRIES.all.to}
+            className='hx-d-entry is-primary'
+            style={{ animationDelay: '4.4s' }}
+          >
+            {ENTRIES.all.label}
+            <ArrowRight className='hx-arrow' size={14} strokeWidth={1.6} aria-hidden='true' />
+          </Link>
+        </nav>
+      </div>
+    </section>
+  );
+}
+
+export default memo(HeroKinetic);
