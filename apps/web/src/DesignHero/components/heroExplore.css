@@ -558,9 +558,14 @@
     fill-opacity: 0;
   }
 }
+/*
+ * 人物圖的高度取「依高度的設計值」與「框寬換算的上限」中較小者（寬高比：義勇 378/660、忍 484/516）。
+ * 框的寬用 cqw、高用 cqh，只依單一軸決定圖的大小時，畫面比例偏離 1280 桌機或 390 手機
+ * （例如平板直拿）就會讓圖超出框、把頭或半邊身體裁掉。
+ */
 .hx-b-g img {
   right: -1cqw;
-  height: 84cqh;
+  height: min(84cqh, calc(35cqw * 660 / 378));
 }
 .hx-b-s {
   left: 38cqw;
@@ -578,7 +583,7 @@
 .hx-b-s img {
   left: 50%;
   translate: -50% 0;
-  height: 69cqh;
+  height: min(69cqh, calc(38cqw * 516 / 484));
 }
 .hx-b-strip {
   position: absolute;
