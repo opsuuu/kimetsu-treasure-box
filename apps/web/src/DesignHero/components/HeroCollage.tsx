@@ -57,7 +57,7 @@ function makePetals(faces: Box[], shinobuSide: Range, giyuSide: Range) {
 
 /*
  * 持續飄落的紫藤花瓣：從兩叢紫藤底下落下，x 範圍避開兩人的臉。
- * 進場（約 2.5 秒）後才開始，每片的週期與起始時間錯開，看起來不會成群一起掉。
+ * 進場（約 2 秒）快結束時才開始，每片的週期與起始時間錯開，看起來不會成群一起掉。
  */
 function makeFalling(corner: Range, mid: Range) {
   const fall = seeded(77);
@@ -68,7 +68,7 @@ function makeFalling(corner: Range, mid: Range) {
       top: area.y[0] + fall() * (area.y[1] - area.y[0]),
       size: 7 + fall() * 5,
       duration: 9 + fall() * 7,
-      delay: 2.5 + fall() * 9,
+      delay: 1.5 + fall() * 9,
       drift: i % 4 < 2 ? 'hx-fall-r' : 'hx-fall-l',
       color: ['#cdb8f0', '#b9a2e6', '#e3d6f8', '#a58fe6'][i % 4],
     };
@@ -134,7 +134,7 @@ const cornerLength = (x: number) => 1 - x * 0.8;
 const archLength = (x: number) => 0.35 + 0.65 * Math.sin(Math.PI * x);
 
 const petalFrom = (i: number) => ({ x: (i % 2 ? 1 : -1) * 60, y: -260 - (i % 5) * 40, r: -160 });
-const petalDelay = (i: number) => 2000 + i * 140;
+const petalDelay = (i: number) => 700 + i * 45;
 
 const TAGS = [
   { ...ENTRIES.giyu, mark: <GiyuTsuba size={18} />, rot: -2.5 },
@@ -142,85 +142,18 @@ const TAGS = [
   { ...ENTRIES.shinobu, mark: <ShinobuTsuba size={18} />, rot: -1 },
 ];
 
-/* 浪頭：往前捲起的一道浪，最後一筆往內收成漩渦（座標以 435×597 的形狀框為準） */
-const WAVE_CRESTS = [
-  'M-20 520 C40 470 110 462 160 496 C190 517 180 552 152 548 C130 545 128 520 148 516',
-  'M120 560 C190 500 280 492 335 530 C368 553 356 592 326 586 C302 581 300 553 322 549',
-  'M280 600 C330 548 400 540 450 568',
-];
-
-/** 義勇形狀的底紋：上段是平穩的水流線，往下越來越密，底部捲起浪頭（進場時從左側捲進來） */
-function GiyuWaves() {
-  return (
-    <svg
-      className='absolute inset-0 size-full'
-      viewBox='0 0 435 597'
-      preserveAspectRatio='xMidYMax slice'
-      aria-hidden='true'
-    >
-      <defs>
-        <pattern id='hx-b-flow' width='96' height='26' patternUnits='userSpaceOnUse'>
-          <path
-            d='M0 9C16 3 32 3 48 9S80 15 96 9M-48 22C-32 16 -16 16 0 22S32 28 48 22S80 16 96 22'
-            fill='none'
-            stroke='#fff'
-            strokeWidth='1.1'
-            strokeLinecap='round'
-          />
-        </pattern>
-        <linearGradient id='hx-b-flow-fade' x1='0' y1='0' x2='0' y2='1'>
-          <stop offset='0' stopColor='#fff' stopOpacity='.15' />
-          <stop offset='.7' stopColor='#fff' stopOpacity='.75' />
-        </linearGradient>
-        <mask id='hx-b-flow-mask'>
-          <rect width='435' height='597' fill='url(#hx-b-flow-fade)' />
-        </mask>
-      </defs>
-      <rect width='435' height='597' fill='url(#hx-b-flow)' mask='url(#hx-b-flow-mask)' />
-      <g
-        transform='translate(30 -110)'
-        fill='rgb(255 255 255 / .42)'
-        stroke='#fff'
-        strokeWidth='2'
-        strokeLinecap='round'
-      >
-        {WAVE_CRESTS.map((d, i) => (
-          <g key={i} className='hx-b-crest-roll' style={{ animationDelay: `${1.3 + i * 0.28}s` }}>
-            <path
-              className='hx-b-crest'
-              pathLength={1}
-              d={d}
-              opacity={0.9 - i * 0.15}
-              style={{ animationDelay: `${1.3 + i * 0.28}s, ${2.3 + i * 0.28}s` }}
-            />
-          </g>
-        ))}
-      </g>
-      <g
-        transform='translate(30 -110)'
-        fill='none'
-        stroke='#2f6690'
-        strokeWidth='1'
-        opacity='.35'
-        strokeLinecap='round'
-        className='[animation:hx-fade_1s_ease_2.4s_both]'
-      >
-        <path d='M-10 540 C60 500 120 498 170 520' />
-        <path d='M100 585 C180 540 260 536 330 560' />
-      </g>
-    </svg>
-  );
-}
-
 /**
  * B. Organic Collage：兩人各被裁成一個有機形狀，錯位疊在一起，留白很多。
  * 水線（義勇）和紫色曲線（忍）從兩端穿過各自的形狀，在兩個形狀交疊處交會，交會點蓋上共同刀鍔。
+ *
+ * 進場的動勢是「把剪好的紙片放到桌上」：照片、色紙條、名牌都用小位移＋小旋轉落定，
+ * 每個動作在上一個做到三、四成時就開始，約 2 秒內全部放定（時間點寫在 heroExplore.css 的 B 區段開頭）。
  */
 function HeroCollage() {
   const petalsRef = useFlyIn<HTMLDivElement>('.hx-b-petal', {
     from: petalFrom,
     delay: petalDelay,
-    duration: 2600,
+    duration: 1600,
   });
   const layout = useNarrow() ? LAYOUT.narrow : LAYOUT.wide;
   const [vbW, vbH] = layout.vb;
@@ -262,10 +195,7 @@ function HeroCollage() {
       />
 
       {/* 拼貼用的色紙條 */}
-      <div
-        className='hx-b-strip left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-[8deg] bg-[#8b3947]/85 max-md:left-0 max-md:top-[51cqh] max-md:h-[3.6cqh] max-md:w-[26cqw]'
-        style={{ animationDelay: '.5s' }}
-      />
+      <div className='hx-b-strip is-giyu left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-[8deg] bg-[#8b3947]/85 max-md:left-0 max-md:top-[51cqh] max-md:h-[3.6cqh] max-md:w-[26cqw]' />
 
       {/* 義勇的斜直虛線：放在裁切形狀後面，只從形狀外露出來，不壓到人物 */}
       <svg
@@ -275,7 +205,7 @@ function HeroCollage() {
         aria-hidden='true'
       >
         <path
-          className='[animation:hx-fade_1.2s_ease_1.2s_both]'
+          className='[animation:hx-fade_.8s_ease_.5s_both]'
           d={scalePath(layout.dash, vbW, vbH)}
           fill='none'
           stroke='#8b3947'
@@ -286,18 +216,13 @@ function HeroCollage() {
       </svg>
 
       {/* 義勇 */}
-      {/* 底色與人物分兩層：只有底色在兩人交疊的一側淡出，人物保持完整 */}
       <div className='hx-b-shape-wrap hx-b-g'>
-        <div className='hx-b-shape hx-b-bg' style={{ animationDelay: '.2s' }}>
-          <GiyuWaves />
-        </div>
-        <div className='hx-b-shape' style={{ animationDelay: '.2s' }}>
+        <div className='hx-b-shape'>
           <img src={CHAR_PHOTO.giyu} alt='冨岡義勇的壓克力立牌（站長收藏實拍）' />
         </div>
       </div>
       {/* 忍 */}
       <div className='hx-b-shape-wrap hx-b-s'>
-        <div className='hx-b-shape hx-b-bg' />
         <div className='hx-b-shape'>
           <img src={CHAR_PHOTO.shinobu} alt='胡蝶忍的壓克力立牌（站長收藏實拍）' />
         </div>
@@ -317,7 +242,7 @@ function HeroCollage() {
           fill='none'
           stroke='#3d7ca8'
           strokeWidth='2'
-          style={{ animationDelay: '1.6s' }}
+          style={{ animationDelay: '.75s' }}
         />
         <path
           className='hx-draw'
@@ -326,20 +251,20 @@ function HeroCollage() {
           fill='none'
           stroke='#9372c6'
           strokeWidth='1.3'
-          style={{ animationDelay: '1.9s' }}
+          style={{ animationDelay: '.9s' }}
         />
       </svg>
       <BothTsuba
         size={44}
-        className='hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.6s_cubic-bezier(.2,.8,.3,1)_3.4s_both] max-md:left-[calc(40cqw-22px)] max-md:top-[calc(47cqh-22px)]'
+        className='hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.5s_cubic-bezier(.22,1,.36,1)_1.3s_both] max-md:left-[calc(40cqw-22px)] max-md:top-[calc(47cqh-22px)]'
       />
 
       {/* 水滴（義勇）與花瓣（忍） */}
       {layout.drops.map((d, i) => (
         <svg
           key={i}
-          className='hx-abs [animation:hx-sink_1s_ease_both]'
-          style={{ left: `${d.left}cqw`, top: `${d.top}cqh`, animationDelay: `${1.8 + i * 0.2}s` }}
+          className='hx-abs [animation:hx-sink_.8s_cubic-bezier(.22,1,.36,1)_both]'
+          style={{ left: `${d.left}cqw`, top: `${d.top}cqh`, animationDelay: `${1 + i * 0.06}s` }}
           width={d.size}
           height={d.size * 1.4}
           viewBox='-6 -10 12 18'
@@ -385,22 +310,19 @@ function HeroCollage() {
       </div>
 
       {/* 忍的羽織色紙條：墊在名牌膠帶底下、疊在忍的形狀上，避開上方的紫藤 */}
-      <div
-        className='hx-b-strip left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-[3deg] bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80 max-md:left-[52cqw] max-md:top-[79.5cqh] max-md:h-[2.4cqh] max-md:w-[40cqw]'
-        style={{ animationDelay: '1.2s' }}
-      />
+      <div className='hx-b-strip is-shinobu left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-[3deg] bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80 max-md:left-[52cqw] max-md:top-[79.5cqh] max-md:h-[2.4cqh] max-md:w-[40cqw]' />
 
       {/* 名牌膠帶 */}
       <div
         className='hx-b-tape left-[3.4cqw] top-[33cqh] -rotate-[5deg] text-giyu-ink max-md:left-[1.5cqw] max-md:top-[36cqh]'
-        style={{ animationDelay: '2.4s' }}
+        style={{ animationDelay: '.95s' }}
       >
         <strong>冨岡義勇</strong>
         <span className='text-[#8b3947]'>水柱｜水之呼吸</span>
       </div>
       <div
         className='hx-b-tape left-[63cqw] top-[20.5cqh] rotate-[4deg] text-shinobu-ink max-md:left-[56cqw] max-md:top-[74cqh]'
-        style={{ animationDelay: '2.8s' }}
+        style={{ animationDelay: '1.1s' }}
       >
         <strong>胡蝶忍</strong>
         <span className='text-[#9b6aa8]'>蟲柱｜蟲之呼吸</span>
@@ -409,20 +331,20 @@ function HeroCollage() {
       {/* 蝴蝶：一隻停在義勇形狀的斜切邊上 */}
       <div
         className='hx-abs left-[36cqw] top-[5.6cqh] hx-fly-r max-md:left-[53cqw] max-md:top-[1cqh]'
-        style={{ animationDelay: '2.6s' }}
+        style={{ animationDelay: '1s' }}
       >
-        <Butterfly size={42} colors={['#c9b3ec', '#f2b7c6']} flaps={6} delay={2.6} restAt={5.2} />
+        <Butterfly size={42} colors={['#c9b3ec', '#f2b7c6']} flaps={6} delay={1.3} restAt={3.2} />
       </div>
       <div
         className='hx-abs left-[73cqw] top-[42cqh] hx-fly-r max-md:left-[87cqw] max-md:top-[52cqh]'
-        style={{ animationDelay: '3s' }}
+        style={{ animationDelay: '1.3s' }}
       >
         <Butterfly
           size={28}
           colors={['#9372c6', '#e8ddfa']}
           flaps={5}
-          delay={3}
-          restAt={5.6}
+          delay={1.6}
+          restAt={3.5}
           restPeriod={2.6}
         />
       </div>
@@ -450,7 +372,7 @@ function HeroCollage() {
             key={t.to}
             to={t.to}
             className='hx-b-tag'
-            style={{ rotate: `${t.rot}deg`, animationDelay: `${3.8 + i * 0.2}s` }}
+            style={{ rotate: `${t.rot}deg`, animationDelay: `${1.1 + i * 0.08}s` }}
           >
             {t.mark}
             {t.label}
