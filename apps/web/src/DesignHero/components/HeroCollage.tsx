@@ -77,14 +77,18 @@ function makeFalling(corner: Range, mid: Range) {
 
 /*
  * 交錯的線（以 0～100 寫，畫在 vb 大小的 viewBox 上）：水線從左下穿過義勇，紫線從右上穿過忍，
- * 在 meet 交會，交會點蓋上共同刀鍔。meet 要落在兩個形狀重疊、又不壓到臉的位置。
+ * 在 meet 交會，交會點蓋上共同刀鍔。桌機的水線橫穿義勇腰帶的高度（約 y 56），紫線離開刀鍔後往正下方走，
+ * 兩條線都從公仔上方或旁邊經過。線條和刀鍔都疊在照片上面，所以要繞開照片裡的臉，
+ * 包括大立牌和前面的 Q 版公仔：桌機公仔在 (30.5, 73.6)、(63.7, 83.4)，
+ * 手機在 (49.4, 38.9)、(83.1, 69.8)（以 390 寬量）。手機版義勇公仔剛好坐在兩個形狀交疊處，
+ * 所以 meet 移到它左下方、落在忍形狀的左緣上。換照片或改 object-position 後要重新檢查。
  */
 const LAYOUT = {
   wide: {
     vb: [1280, 728],
     dash: 'M2 18 L46 32',
-    water: 'M0 82 C10 70 18 90 28 79 S37 54 41.4 60 S58 84 80 72 S94 66 100 70',
-    wing: 'M86 0 C80 14 74 34 66 46 S48 57 41.4 60 S28 92 10 100',
+    water: 'M0 74 C7 64 13 56 25 55.6 S36 61 41.4 60 S58 80 80 72 S94 66 100 70',
+    wing: 'M86 0 C80 14 74 34 66 46 S48 57 41.4 60 S38 82 36 100',
     petals: makePetals(
       [
         { x0: 25, x1: 39, y0: 10, y1: 36 },
@@ -104,8 +108,8 @@ const LAYOUT = {
   narrow: {
     vb: [390, 784],
     dash: 'M0 24 L36 36',
-    water: 'M0 60 C8 53 14 64 22 57 S38 40 47 43 C51 45 49 64 60 70 S90 68 100 72',
-    wing: 'M100 38 C90 36 78 32 68 36 S54 40 47 43 S30 66 8 100',
+    water: 'M0 60 C8 53 14 64 22 57 S34 44 40 47 C48 51 52 64 62 64 S88 60 100 61',
+    wing: 'M100 38 C90 36 78 34 68 40 S50 48 40 47 S30 66 8 100',
     petals: makePetals(
       [
         { x0: 23, x1: 55, y0: 5, y1: 23 },
@@ -327,7 +331,7 @@ function HeroCollage() {
       </svg>
       <BothTsuba
         size={44}
-        className='hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.6s_cubic-bezier(.2,.8,.3,1)_3.4s_both] max-md:left-[calc(47cqw-22px)] max-md:top-[calc(43cqh-22px)]'
+        className='hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.6s_cubic-bezier(.2,.8,.3,1)_3.4s_both] max-md:left-[calc(40cqw-22px)] max-md:top-[calc(47cqh-22px)]'
       />
 
       {/* 水滴（義勇）與花瓣（忍） */}
