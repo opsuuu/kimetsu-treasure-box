@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { BothTsuba, Butterfly, GiyuTsuba, Seigaiha, ShinobuTsuba, Wisteria } from './motifs';
-import { CHAR_IMG, ENTRIES, scalePath } from './shared';
+import { CHAR_PHOTO, ENTRIES, scalePath } from './shared';
 
 /* 紫藤避開忍的臉和直排名字：x 是紫藤區塊內的 0～1 位置 */
 const wisteriaLength = (x: number) =>
@@ -61,7 +61,7 @@ function HeroArchive() {
         </svg>
       </div>
       <div className='hx-a-figure hx-a-figure-g'>
-        <img src={CHAR_IMG.giyu} alt='冨岡義勇' />
+        <img src={CHAR_PHOTO.giyu} alt='冨岡義勇' />
       </div>
       <GiyuTsuba
         size={46}
@@ -83,7 +83,7 @@ function HeroArchive() {
       {/* 右頁：忍 */}
       <div className='hx-a-plate hx-a-plate-s' />
       <div className='hx-a-figure hx-a-figure-s'>
-        <img src={CHAR_IMG.shinobu} alt='胡蝶忍' />
+        <img src={CHAR_PHOTO.shinobu} alt='胡蝶忍' />
       </div>
       <h2
         className='hx-a-name left-[76.4cqw] top-[24cqh] text-[3.7cqw] tracking-[.14em] text-shinobu-ink'

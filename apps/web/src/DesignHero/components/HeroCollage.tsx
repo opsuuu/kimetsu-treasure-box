@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { BothTsuba, Butterfly, GiyuTsuba, Seigaiha, ShinobuTsuba, Wisteria } from './motifs';
 import {
-  CHAR_IMG,
+  CHAR_PHOTO,
   CONTACT_MAILTO,
   DROP,
   ENTRIES,
@@ -288,14 +288,14 @@ function HeroCollage() {
           <GiyuWaves />
         </div>
         <div className='hx-b-shape' style={{ animationDelay: '.2s' }}>
-          <img src={CHAR_IMG.giyu} alt='冨岡義勇' />
+          <img src={CHAR_PHOTO.giyu} alt='冨岡義勇的壓克力立牌（站長收藏實拍）' />
         </div>
       </div>
       {/* 忍 */}
       <div className='hx-b-shape-wrap hx-b-s'>
         <div className='hx-b-shape hx-b-bg' />
         <div className='hx-b-shape'>
-          <img src={CHAR_IMG.shinobu} alt='胡蝶忍' />
+          <img src={CHAR_PHOTO.shinobu} alt='胡蝶忍的壓克力立牌（站長收藏實拍）' />
         </div>
       </div>
 
@@ -424,13 +424,13 @@ function HeroCollage() {
       </div>
 
       {/*
-       * 角色圖片的版權聲明：兩張都是動畫版的官方圖。只寫版權表記會讓人誤以為這是官方網站，
-       * 所以要明講本站非官方、圖片屬官方所有，並留下侵權撤除的管道
+       * 照片是自己拍的周邊，但上面的角色圖仍是官方繪製。只寫版權表記會讓人誤以為這是官方網站，
+       * 所以要明講本站非官方、照片來源與角色版權歸屬，並留下侵權撤除的管道
        */}
       <p className='hx-b-credit'>
-        本站為非官方粉絲網站，角色圖片版權為官方所有
+        本站為非官方粉絲網站，圖片為站長自行拍攝的收藏周邊
         <br />
-        ©吾峠呼世晴／集英社・アニプレックス・ufotable
+        角色版權 ©吾峠呼世晴／集英社・アニプレックス・ufotable
         <br />
         如有侵權疑慮，請
         <a href={CONTACT_MAILTO}>來信告知</a>

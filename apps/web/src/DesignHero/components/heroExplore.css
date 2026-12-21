@@ -422,9 +422,11 @@
 }
 .hx-b-shape img {
   position: absolute;
-  bottom: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  mask-image: linear-gradient(to top, transparent, #000 9%);
+  object-fit: cover;
 }
 .hx-b-g {
   left: 9cqw;
@@ -559,13 +561,12 @@
   }
 }
 /*
- * 人物圖的高度取「依高度的設計值」與「框寬換算的上限」中較小者（寬高比：義勇 378/660、忍 484/516）。
- * 框的寬用 cqw、高用 cqh，只依單一軸決定圖的大小時，畫面比例偏離 1280 桌機或 390 手機
- * （例如平板直拿）就會讓圖超出框、把頭或半邊身體裁掉。
+ * 人物是整張實拍照片，用 object-fit: cover 填滿形狀，寬高兩軸都由框決定，畫面比例改變時不會超出框。
+ * object-position 讓臉留在形狀上半部。兩張照片裡臉的大小相近，框的比例也相近，
+ * 所以 cover 算出的縮放比例接近，桌機與手機兩人的臉都差不多大（M9）。
  */
 .hx-b-g img {
-  right: -1cqw;
-  height: min(84cqh, calc(35cqw * 660 / 378));
+  object-position: 30% 20%;
 }
 .hx-b-s {
   left: 38cqw;
@@ -581,9 +582,7 @@
   background: linear-gradient(150deg, #f1e8fb, #f5dde8 55%, #def1e9);
 }
 .hx-b-s img {
-  left: 50%;
-  translate: -50% 0;
-  height: min(69cqh, calc(38cqw * 516 / 484));
+  object-position: 20% 30%;
 }
 .hx-b-strip {
   position: absolute;
@@ -750,27 +749,17 @@
     width: 20cqw;
     height: 15cqh;
   }
-  /*
-   * 手機版兩人的臉要一樣大：兩張原圖裡臉的大小相近，所以讓兩張圖用同一個縮放比例
-   * （義勇圖高 44cqh，忍圖高＝44cqh × 516／660），再各自以框寬為上限避免裁到人物。
-   */
   .hx-b-g {
     left: 10cqw;
     top: 4cqh;
     width: 54cqw;
     height: 44cqh;
   }
-  .hx-b-g img {
-    height: min(100%, calc(55cqw * 660 / 378));
-  }
   .hx-b-s {
     left: 38cqw;
     top: 40cqh;
     width: 62cqw;
     height: 36cqh;
-  }
-  .hx-b-s img {
-    height: min(100%, calc(44cqh * 516 / 660), calc(66cqw * 516 / 484));
   }
   .hx-b-tape {
     padding: 5px 12px 5px 10px;

@@ -13,16 +13,7 @@ import {
   SHINOBU_WINGS_LEFT,
   SHINOBU_WINGS_RIGHT,
 } from '@/Items/tsubaPaths';
-import {
-  CHAR_IMG,
-  CHAR_RATIO,
-  CONTACT_MAILTO,
-  DROP,
-  ENTRIES,
-  seeded,
-  useFlyIn,
-  useNarrow,
-} from './shared';
+import { CHAR_CUTOUT, CONTACT_MAILTO, DROP, ENTRIES, seeded, useFlyIn, useNarrow } from './shared';
 
 /* 字的度量：font-size 300、基線 y=228，大寫字高約 0.71em */
 const FONT_SIZE = 300;
@@ -88,8 +79,26 @@ const DUST = Array.from({ length: 14 }, () => ({
 
 const particleDelay = (i: number) => 80 + i * 9;
 
-const GIYU_IMAGE = { href: CHAR_IMG.giyu, ratio: CHAR_RATIO.giyu, x: 82, y: -40, h: 470 };
-const SHINOBU_IMAGE = { href: CHAR_IMG.shinobu, ratio: CHAR_RATIO.shinobu, x: 385, y: -30, h: 330 };
+/*
+ * 人物圖在字的 viewBox 裡的位置：讓臉落在字母 I 的直筆畫內
+ * （GIYU 的 I 中心約 x=278、SHINOBU 約 x=484，字高範圍 y=12～228）。
+ * 去背圖裡臉的中心：義勇約 (180, 160)、忍約 (218, 200)，換照片時依此重新換算。
+ * 兩張的縮放比例（h ÷ 去背圖高）分別是 0.95、0.8，讓兩人的臉在字母裡差不多大。
+ */
+const GIYU_IMAGE = {
+  href: CHAR_CUTOUT.giyu.src,
+  ratio: CHAR_CUTOUT.giyu.ratio,
+  x: 107,
+  y: -42,
+  h: 380,
+};
+const SHINOBU_IMAGE = {
+  href: CHAR_CUTOUT.shinobu.src,
+  ratio: CHAR_CUTOUT.shinobu.ratio,
+  x: 310,
+  y: -42,
+  h: 416,
+};
 const GIYU_GRADIENT: [string, string, string] = ['#1d2f57', '#2f6690', '#6aa0d8'];
 const SHINOBU_GRADIENT: [string, string, string] = ['#5a49b0', '#a77fd6', '#f0aebf'];
 
@@ -424,13 +433,13 @@ function HeroKinetic() {
       </p>
 
       {/*
-       * 字母裡透出的是動畫版官方圖。只寫版權表記會讓人誤以為這是官方網站，
-       * 所以要明講本站非官方、圖片屬官方所有，並留下侵權撤除的管道
+       * 照片是自己拍的周邊，但上面的角色圖仍是官方繪製。只寫版權表記會讓人誤以為這是官方網站，
+       * 所以要明講本站非官方、照片來源與角色版權歸屬，並留下侵權撤除的管道
        */}
       <p className='hx-d-credit'>
-        本站為非官方粉絲網站，角色圖片版權為官方所有
+        本站為非官方粉絲網站，圖片為站長自行拍攝的收藏周邊
         <br />
-        ©吾峠呼世晴／集英社・アニプレックス・ufotable
+        角色版權 ©吾峠呼世晴／集英社・アニプレックス・ufotable
         <br />
         如有侵權疑慮，請
         <a href={CONTACT_MAILTO}>來信告知</a>

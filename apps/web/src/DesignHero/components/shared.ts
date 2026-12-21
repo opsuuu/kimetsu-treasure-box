@@ -1,21 +1,26 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { ROUTES } from '@/routers/paths';
+import giyuCutout from '@/assets/hero/giyu-stand-cutout.webp';
+import giyuPhoto from '@/assets/hero/giyu-stand-photo.webp';
+import shinobuCutout from '@/assets/hero/shinobu-stand-cutout.webp';
+import shinobuPhoto from '@/assets/hero/shinobu-stand-photo.webp';
 
 /*
  * 四個 Hero 探索方案共用的資料、亂數與動畫 hook（元件放在 motifs.tsx）。
  */
 
 /*
- * 官方彩色漫畫圖去背，只在探索方案裡試用，正式使用前要另外確認授權。
- * 圖只放在正式站的 Supabase storage（本機 Supabase 沒有這個 bucket），所以直接指向正式站的公開網址。
+ * 人物圖是站長收藏的壓克力大立牌實拍，不使用官方圖檔（官方圖用在公開網站的授權無法確認）。
+ * 照片保留拍攝背景（PRODUCT.md 素材規則：官方立繪不去背）；只有 D 的字母裡用去背版，
+ * 因為字母只透出紋理，露出窗簾背景會很亂。去背版裁到小公仔上方，只有半身。
+ * 檔案都是 canvas 重新編碼的 WebP，不帶 EXIF／GPS。
  */
-const CHAR_BASE = 'https://jzqgjqwqnyhmwqvpaxiy.supabase.co/storage/v1/object/public/characters';
-export const CHAR_IMG = {
-  giyu: `${CHAR_BASE}/giyu.png`,
-  shinobu: `${CHAR_BASE}/shinobu.png`,
+export const CHAR_PHOTO = { giyu: giyuPhoto, shinobu: shinobuPhoto };
+/** ratio 是去背圖的寬／高，用來算等比例的寬 */
+export const CHAR_CUTOUT = {
+  giyu: { src: giyuCutout, ratio: 640 / 400 },
+  shinobu: { src: shinobuCutout, ratio: 690 / 520 },
 };
-/** 原圖尺寸，用來算等比例的寬高 */
-export const CHAR_RATIO = { giyu: 378 / 660, shinobu: 484 / 516 };
 
 export const ENTRIES = {
   giyu: { label: '義勇の周邊', to: `${ROUTES.ITEMS}?character=giyu` },
