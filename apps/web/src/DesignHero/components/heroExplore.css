@@ -940,6 +940,13 @@
  * D. Kinetic Typography：大型動態字
  * ================================================================ */
 
+/*
+ * 進場時間軸（秒）：動勢統一是「從下往上、從短到長」的推進，曲線統一用 quint-out，約 2 秒完成。
+ *   橫線 0～1.2、直線 0.2｜GIYU 字母 0.1 起、SHINOBU 0.4 起（各錯開 0.06）
+ *   義勇刀鍔 0.7、忍刀鍔 0.95｜品牌 0.75、副標 0.9｜直排名字 0.9～1.2｜入口 1.0～1.3｜水滴 1.25｜聲明 1.4
+ * 持續動畫（虛線環 2s、浮動 2.2s、滴水 2.4s、蝶翼開合與鱗粉 2.6s 起）銜接在後面。
+ */
+
 .hx-d {
   background:
     linear-gradient(rgb(90 73 176 / 0.06) 1px, transparent 1px) 0 0 / 4cqw 4cqw,
@@ -947,38 +954,37 @@
     var(--th-glass-ground, #f1f2fb);
   color: #1d1b3a;
 }
+/* overflow: hidden 是字母升起時的裁切框：字母在框外（基線下方）時看不到 */
 .hx-d-word {
   position: absolute;
-  overflow: visible;
+  overflow: hidden;
 }
 @keyframes hx-letter-in {
   from {
-    opacity: 0;
-    transform: translateY(35%) rotate(10deg) scale(0.55);
-  }
-  70% {
-    opacity: 1;
+    transform: translateY(105%);
   }
 }
 .hx-d-letter {
   transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: hx-letter-in 1s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  animation: hx-letter-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes hx-spin-in {
   from {
     opacity: 0;
-    transform: rotate(-90deg) scale(0.5);
+    transform: rotate(-35deg) scale(0.8);
+  }
+  40% {
+    opacity: 1;
   }
 }
 .hx-d-spin {
-  animation: hx-spin-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: hx-spin-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .hx-d-rule {
   position: absolute;
   height: 1px;
   transform-origin: left;
-  animation: hx-d-rule 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: hx-d-rule 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes hx-d-rule {
   from {
@@ -996,14 +1002,14 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.1;
-  animation: hx-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 3.4s both;
+  animation: hx-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both;
 }
 .hx-d-brand p {
   margin-top: 1.2cqh;
   font-size: max(12px, 0.95cqw);
   letter-spacing: 0.18em;
   color: #46446c;
-  animation: hx-fade 0.9s ease 3.7s both;
+  animation: hx-fade 0.8s ease 0.9s both;
 }
 .hx-d-entries {
   margin-top: 3cqh;
@@ -1025,7 +1031,7 @@
   transition:
     background-color 0.2s,
     translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  animation: hx-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: hx-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .hx-d-entry b {
   font-family: var(--font-sans);
@@ -1052,7 +1058,7 @@
 .hx-d-cn {
   position: absolute;
   font-weight: 600;
-  animation: hx-fade 0.9s ease both;
+  animation: hx-fade 0.7s ease both;
 }
 
 /* D 進場結束後的持續動態：只在刀鍔區，幅度小、週期長，不搶大字 */
@@ -1062,7 +1068,7 @@
   }
 }
 .hx-d-float {
-  animation: hx-d-float 6s ease-in-out 4.4s infinite;
+  animation: hx-d-float 6s ease-in-out 2.2s infinite;
 }
 @keyframes hx-d-orbit {
   to {
@@ -1072,7 +1078,7 @@
 .hx-d-orbit {
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: hx-d-orbit 40s linear 4.2s infinite;
+  animation: hx-d-orbit 40s linear 2s infinite;
 }
 /* 水滴與漣漪共用同一個週期：水滴在 55% 落地，漣漪接著擴散 */
 @keyframes hx-d-drip {
@@ -1096,7 +1102,7 @@
 }
 .hx-d-drip {
   opacity: 0;
-  animation: hx-d-drip 3.6s cubic-bezier(0.55, 0, 0.9, 0.5) 4.6s infinite;
+  animation: hx-d-drip 3.6s cubic-bezier(0.55, 0, 0.9, 0.5) 2.4s infinite;
 }
 @keyframes hx-d-ripple {
   0%,
@@ -1116,7 +1122,7 @@
   opacity: 0;
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: hx-d-ripple 3.6s ease-out 4.6s infinite;
+  animation: hx-d-ripple 3.6s ease-out 2.4s infinite;
 }
 /*
  * 蝶翼開合：以刀鍔中心為軸左右收合，停頓較長，像停著的蝴蝶偶爾拍翅。
@@ -1141,7 +1147,7 @@
 .hx-d-flap {
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: hx-d-flap 4.5s ease-in-out 4.8s infinite;
+  animation: hx-d-flap 4.5s ease-in-out 2.6s infinite;
 }
 .hx-d-credit {
   position: absolute;
@@ -1158,7 +1164,7 @@
   text-align: right;
   color: rgb(70 68 108 / 0.65);
   white-space: nowrap;
-  animation: hx-fade 1s ease 3.6s both;
+  animation: hx-fade 0.8s ease 1.4s both;
 }
 .hx-d-credit a {
   color: #36335e;

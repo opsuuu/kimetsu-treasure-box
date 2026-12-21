@@ -64,11 +64,10 @@ export function useFlyIn<T extends Element>(
     from: (i: number) => { x: number; y: number; r?: number; s?: number };
     delay: (i: number) => number;
     duration: number;
-    fadeOutAt?: number;
   },
 ) {
   const ref = useRef<T>(null);
-  const { from, delay, duration, fadeOutAt } = options;
+  const { from, delay, duration } = options;
   useEffect(() => {
     const root = ref.current;
     if (!root || reduceMotion()) return;
@@ -76,25 +75,19 @@ export function useFlyIn<T extends Element>(
     const animations = els.map((el, i) => {
       const f = from(i);
       const start = `translate(${f.x}px, ${f.y}px) rotate(${f.r ?? 0}deg) scale(${f.s ?? 1})`;
-      const keyframes: Keyframe[] = fadeOutAt
-        ? [
-            { transform: start, opacity: 0 },
-            { transform: 'none', opacity: 1, offset: 0.7 },
-            { transform: 'none', opacity: 0 },
-          ]
-        : [
-            { transform: start, opacity: 0 },
-            { transform: 'none', opacity: 1 },
-          ];
+      const keyframes: Keyframe[] = [
+        { transform: start, opacity: 0 },
+        { transform: 'none', opacity: 1 },
+      ];
       return el.animate(keyframes, {
-        duration: fadeOutAt ?? duration,
+        duration,
         delay: delay(i),
         easing: 'cubic-bezier(.16,1,.3,1)',
-        fill: fadeOutAt ? 'forwards' : 'backwards',
+        fill: 'backwards',
       });
     });
     return () => animations.forEach((a) => a.cancel());
-  }, [selector, from, delay, duration, fadeOutAt]);
+  }, [selector, from, delay, duration]);
   return ref;
 }
 
