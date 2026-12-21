@@ -30,7 +30,10 @@ const CLIP_SHINOBU =
 type Box = { x0: number; x1: number; y0: number; y1: number };
 type Range = { x: [number, number]; y: [number, number] };
 
-/** 散在兩個形狀周圍的花瓣（進場時飛入），落點避開兩人的臉 */
+/**
+ * 散在兩個形狀周圍的花瓣（進場時飛入），落點避開照片裡的臉：大立牌和 Q 版公仔都算。
+ * faces 的範圍是照片換成周邊實拍後重新量的，換照片或改 object-position 後要重新量。
+ */
 function makePetals(faces: Box[], shinobuSide: Range, giyuSide: Range) {
   const rnd = seeded(42);
   const onFace = (left: number, top: number) =>
@@ -91,8 +94,10 @@ const LAYOUT = {
     wing: 'M86 0 C80 14 74 34 66 46 S48 57 41.4 60 S38 82 36 100',
     petals: makePetals(
       [
-        { x0: 25, x1: 39, y0: 10, y1: 36 },
+        { x0: 18, x1: 30, y0: 12, y1: 34 },
         { x0: 46, x1: 58, y0: 27, y1: 49 },
+        { x0: 26, x1: 35, y0: 66, y1: 82 },
+        { x0: 59, x1: 69, y0: 75, y1: 92 },
       ],
       { x: [46, 80], y: [8, 92] },
       { x: [6, 36], y: [8, 92] },
@@ -113,7 +118,9 @@ const LAYOUT = {
     petals: makePetals(
       [
         { x0: 23, x1: 55, y0: 5, y1: 23 },
-        { x0: 52, x1: 73, y0: 46, y1: 58 },
+        { x0: 50, x1: 73, y0: 41, y1: 58 },
+        { x0: 44, x1: 56, y0: 33, y1: 45 },
+        { x0: 72, x1: 92, y0: 62, y1: 80 },
       ],
       { x: [46, 95], y: [30, 86] },
       { x: [2, 40], y: [10, 58] },
