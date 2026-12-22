@@ -1,27 +1,25 @@
-import { TraditionalDivider } from '@/components';
-import HeroSection from './sections/HeroSection';
+import { Header, TraditionalDivider } from '@/components';
+import PageFooter from '@/components/PageFooter';
+import HomeHero from './components/hero/HomeHero';
 import CharacterSection from './sections/CharactersSection';
 import CategorySection from './sections/CategorySection';
 
 export default function Home() {
   return (
-    <div className='bg-washi text-ink font-mincho'>
-      {/* 壱 HERO */}
-      <HeroSection />
-      {/* 弐 CHARACTER CARDS */}
-      <CharacterSection />
-      <div className='px-8'>
-        <TraditionalDivider />
-      </div>
-      {/* 参 CATEGORIES */}
-      <CategorySection />
-      {/* Footer divider */}
-      <footer>
-        <div className='h-px mx-8 mb-3 bg-[linear-gradient(to_right,transparent,var(--color-gold-dim),#b08ad855,transparent)] text-center' />
-        <div className='text-center pb-3 text-sm text-ink-faint'>
-          Copyright © 2026 義忍同好製作委員會
+    // Hero 不能放進有 padding 或 font-mincho 的容器：手機版寬度算式假設 Hero 寬等於視窗寬，字型也以 html 的 font-sans 為準
+    <div className='min-h-svh bg-surface text-ink-1'>
+      <Header />
+      <HomeHero />
+      <div className='bg-washi text-ink font-mincho'>
+        {/* 角色入口 */}
+        <CharacterSection />
+        <div className='px-8'>
+          <TraditionalDivider />
         </div>
-      </footer>
+        {/* 類別入口 */}
+        <CategorySection />
+        <PageFooter />
+      </div>
     </div>
   );
 }
