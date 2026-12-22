@@ -65,6 +65,50 @@ function useLetterX(word: string) {
   return { letters, width: last.x + last.w };
 }
 
+/*
+ * Geist 的 H 橫槓、G 轉角是和其他筆畫重疊的獨立輪廓，stroke 會把重疊處也描出來。
+ * H 描出來的是橫槓兩端伸進直筆的燕尾缺口，看起來像橫穿 H 的緞帶，刻意保留並把燕尾塗成半透明白；
+ * G 轉角那一條是細碎的瑕疵，用 mask 把那一小塊的描邊遮掉。
+ * 座標是字形座標（1000 = 1 em、基線 y=0，用 canvas 以 1000px 量出），換字型或字重時要重量。
+ */
+const H_RIBBON_TAILS = [
+  [
+    [165, -430],
+    [242, -430],
+    [242, -385],
+  ],
+  [
+    [165, -287],
+    [242, -287],
+    [242, -339],
+  ],
+  [
+    [556, -430],
+    [482, -430],
+    [482, -385],
+  ],
+  [
+    [556, -287],
+    [482, -287],
+    [482, -339],
+  ],
+];
+const G_SLIVER = [
+  [588, -153],
+  [616, -153],
+  [615, -138],
+  [612, -125],
+  [608, -113],
+  [603, -103],
+  [598, -94],
+  [594, -86],
+  [588, -86],
+];
+const glyphPoints = (points: number[][], x: number) =>
+  points
+    .map(([px, py]) => `${x + (px * FONT_SIZE) / 1000},${BASELINE + (py * FONT_SIZE) / 1000}`)
+    .join(' ');
+
 type WordProps = {
   word: string;
   /** 人物圖在字裡的位置與高度（字的座標） */
@@ -163,6 +207,23 @@ function KineticWord({ word, image, gradient, delay, className }: WordProps) {
             </text>
           </clipPath>
         ))}
+        {letters.map(
+          (l, i) =>
+            l.ch === 'G' && (
+              <mask
+                key={i}
+                id={`${uid}m${i}`}
+                maskUnits='userSpaceOnUse'
+                x={l.x - 20}
+                y='0'
+                width={l.w + 40}
+                height={height}
+              >
+                <rect x={l.x - 20} y='0' width={l.w + 40} height={height} fill='#fff' />
+                <polygon points={glyphPoints(G_SLIVER, l.x)} fill='#000' />
+              </mask>
+            ),
+        )}
       </defs>
       {letters.map((l, i) => (
         <g key={i} className='hero-d-letter' style={{ animationDelay: `${delay + i * 0.06}s` }}>
@@ -188,9 +249,14 @@ function KineticWord({ word, image, gradient, delay, className }: WordProps) {
             stroke='#fff'
             strokeOpacity='.7'
             strokeWidth='1.5'
+            mask={l.ch === 'G' ? `url(#${uid}m${i})` : undefined}
           >
             {l.ch}
           </text>
+          {l.ch === 'H' &&
+            H_RIBBON_TAILS.map((tail, k) => (
+              <polygon key={k} points={glyphPoints(tail, l.x)} fill='#fff' fillOpacity='.38' />
+            ))}
         </g>
       ))}
     </svg>
