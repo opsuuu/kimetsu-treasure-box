@@ -1,11 +1,11 @@
 /*
- * B. Organic Collage（classic 主題的首頁 Hero）。共用的容器與 keyframes 在 hero.css。
+ * classic 主題的首頁 Hero（Organic Collage：有機形狀的拼貼）。共用的容器與 keyframes 在 hero.css。
  * 桌機以 1280 細修；手機與平板直拿的版型寫在檔案尾端的兩個 media query。
  * :hover 都包在 @media (hover: hover)：iOS Safari 觸控後 :hover 會一直套著，要點別處才取消；
  * 和 Tailwind v4 的 hover: variant 做法一致。
  */
 
-/* ---------- 只有 B 用的動畫 ---------- */
+/* ---------- 只有 classic Hero 用的動畫 ---------- */
 
 @keyframes hero-reveal-down {
   from {
@@ -83,13 +83,13 @@
   animation: hero-fly-from-right 2s cubic-bezier(0.3, 0.6, 0.3, 1) both;
 }
 
-.hero-b a:focus-visible {
+.hero-classic a:focus-visible {
   outline: 2px solid #2e2820;
   outline-offset: 3px;
 }
 
 /* ================================================================
- * B. Organic Collage：有機形狀的拼貼
+ * 基本版型（以桌機為準，手機、平板的覆寫在檔案尾端）
  * ================================================================ */
 
 /*
@@ -100,7 +100,7 @@
  * 持續動畫（紫藤擺動、花瓣飄落、蝴蝶開合）銜接在後面。
  */
 
-.hero-b {
+.hero-classic {
   background:
     radial-gradient(34% 46% at 24% 56%, rgb(166 200 228 / 0.45), transparent 70%),
     radial-gradient(32% 44% at 60% 52%, rgb(226 208 246 / 0.55), transparent 70%),
@@ -109,17 +109,17 @@
   color: #2e2820;
 }
 /* 紫藤：先由上往下垂落，之後每串持續擺動 */
-.hero-b-wis {
+.hero-classic-wis {
   position: absolute;
   top: 0;
   animation: hero-reveal-down 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.hero-b-wis-corner {
+.hero-classic-wis-corner {
   left: 0;
   width: 20cqw;
   height: 46cqh;
 }
-.hero-b-wis-mid {
+.hero-classic-wis-mid {
   left: 58cqw;
   width: 20cqw;
   height: 26cqh;
@@ -144,7 +144,7 @@
  * 照片連同形狀像紙片放到桌上：義勇從左下、忍從右上（各自線條來的方向）小位移＋小旋轉落定。
  * 動畫掛在外層，陰影（drop-shadow）跟著一起移動，但陰影本身不做動畫，避免大面積每格重畫。
  */
-@keyframes hero-b-lay-g {
+@keyframes hero-classic-lay-g {
   from {
     opacity: 0;
     transform: translate(-3cqw, 4cqh) rotate(-5deg) scale(1.04);
@@ -153,7 +153,7 @@
     opacity: 1;
   }
 }
-@keyframes hero-b-lay-s {
+@keyframes hero-classic-lay-s {
   from {
     opacity: 0;
     transform: translate(3cqw, -4cqh) rotate(4deg) scale(1.04);
@@ -162,17 +162,17 @@
     opacity: 1;
   }
 }
-.hero-b-shape-wrap {
+.hero-classic-shape-wrap {
   position: absolute;
   filter: drop-shadow(0 18px 22px rgb(60 40 30 / 0.22));
-  animation: hero-b-lay-g 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+  animation: hero-classic-lay-g 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
-.hero-b-shape {
+.hero-classic-shape {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-.hero-b-shape img {
+.hero-classic-shape img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -180,14 +180,14 @@
   max-width: none;
   object-fit: cover;
 }
-.hero-b-g {
+.hero-classic-g {
   left: 9cqw;
   top: 7cqh;
   width: 34cqw;
   height: 84cqh;
 }
-.hero-b-g .hero-b-shape {
-  clip-path: url(#hero-b-clip-g);
+.hero-classic-g .hero-classic-shape {
+  clip-path: url(#hero-classic-clip-g);
 }
 /* 持續飄落的紫藤花瓣：預設透明，開「減少動態」時不顯示；左右兩種飄移方向交錯 */
 .hero-fall {
@@ -249,45 +249,45 @@
 /*
  * 人物是整張實拍照片，用 object-fit: cover 填滿形狀，寬高兩軸都由框決定，畫面比例改變時不會超出框。
  * object-position 讓臉留在形狀上半部。兩張照片裡臉的大小相近，框的比例也相近，
- * 所以 cover 算出的縮放比例接近，桌機與手機兩人的臉都差不多大（M9）。
+ * 所以 cover 算出的縮放比例接近，桌機與手機兩人的臉都差不多大。
  */
-.hero-b-g img {
+.hero-classic-g img {
   object-position: 30% 20%;
 }
-.hero-b-s {
+.hero-classic-s {
   left: 38cqw;
   top: 20cqh;
   width: 38cqw;
   height: 74cqh;
-  animation-name: hero-b-lay-s;
+  animation-name: hero-classic-lay-s;
   animation-delay: 0.3s;
 }
-.hero-b-s .hero-b-shape {
-  clip-path: url(#hero-b-clip-s);
+.hero-classic-s .hero-classic-shape {
+  clip-path: url(#hero-classic-clip-s);
 }
-.hero-b-s img {
+.hero-classic-s img {
   object-position: 20% 30%;
 }
 /* 色紙條和照片同一個動勢：義勇那條從左邊滑進來，忍那條從右邊 */
-@keyframes hero-b-strip-in {
+@keyframes hero-classic-strip-in {
   from {
     opacity: 0;
     transform: translateX(var(--hero-strip-from));
   }
 }
-.hero-b-strip {
+.hero-classic-strip {
   position: absolute;
-  animation: hero-b-strip-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-classic-strip-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.hero-b-strip.is-giyu {
+.hero-classic-strip.is-giyu {
   --hero-strip-from: -4cqw;
   animation-delay: 0.2s;
 }
-.hero-b-strip.is-shinobu {
+.hero-classic-strip.is-shinobu {
   --hero-strip-from: 3cqw;
   animation-delay: 0.75s;
 }
-.hero-b-tape {
+.hero-classic-tape {
   position: absolute;
   padding: 0.9cqh 1.6cqw 0.9cqh 1.4cqw;
   background: rgb(250 246 236 / 0.92);
@@ -306,10 +306,10 @@
     0 96%,
     3% 50%
   );
-  animation: hero-b-tape 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-classic-tape 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 /* 名牌像膠帶貼上：稍微放大、斜一點，按下去時轉正 */
-@keyframes hero-b-tape {
+@keyframes hero-classic-tape {
   from {
     opacity: 0;
     transform: scale(1.12) rotate(3deg);
@@ -318,20 +318,20 @@
     opacity: 1;
   }
 }
-.hero-b-tape strong {
+.hero-classic-tape strong {
   display: block;
   font-size: 2.5cqw;
   font-weight: 600;
   letter-spacing: 0.18em;
   line-height: 1.15;
 }
-.hero-b-tape span {
+.hero-classic-tape span {
   display: block;
   margin-top: 0.4cqh;
   font-size: max(12px, 0.9cqw);
   letter-spacing: 0.3em;
 }
-.hero-b-credit {
+.hero-classic-credit {
   position: absolute;
   left: 11cqw;
   top: 91.5cqh;
@@ -347,22 +347,22 @@
   white-space: nowrap;
   animation: hero-fade 0.8s ease 1.5s both;
 }
-.hero-b-credit a {
+.hero-classic-credit a {
   color: #5a4a3c;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 @media (hover: hover) {
-  .hero-b-credit a:hover {
+  .hero-classic-credit a:hover {
     color: #2f6aa0;
   }
 }
-.hero-b-credit a:focus-visible {
+.hero-classic-credit a:focus-visible {
   outline: 1.5px solid #2f6aa0;
   outline-offset: 2px;
   border-radius: 2px;
 }
-.hero-b-title {
+.hero-classic-title {
   position: absolute;
   left: 88cqw;
   top: 8cqh;
@@ -373,7 +373,7 @@
   line-height: 1;
   animation: hero-reveal-down 1s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
 }
-.hero-b-sub {
+.hero-classic-sub {
   position: absolute;
   left: 84.6cqw;
   top: 9cqh;
@@ -383,7 +383,7 @@
   color: #6a5c50;
   animation: hero-reveal-down 1s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both;
 }
-.hero-b-tags {
+.hero-classic-tags {
   position: absolute;
   left: 79cqw;
   right: 3.5cqw;
@@ -392,7 +392,7 @@
   flex-direction: column;
   gap: 1.4cqh;
 }
-.hero-b-tag {
+.hero-classic-tag {
   position: relative;
   display: flex;
   align-items: center;
@@ -408,7 +408,7 @@
     box-shadow 0.25s;
   animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.hero-b-tag::before {
+.hero-classic-tag::before {
   content: '';
   position: absolute;
   left: 11px;
@@ -421,16 +421,16 @@
   box-shadow: inset 0 1px 2px rgb(60 40 30 / 0.35);
 }
 @media (hover: hover) {
-  .hero-b-tag:hover {
+  .hero-classic-tag:hover {
     translate: -4px 0;
     box-shadow: 0 10px 18px -8px rgb(60 40 30 / 0.4);
   }
 }
-.hero-b-tag .hero-arrow {
+.hero-classic-tag .hero-arrow {
   margin-left: auto;
 }
 /* 「翻開全部周邊」跟三張分類標籤是不同層級，多留一段距離分開 */
-.hero-b-cta {
+.hero-classic-cta {
   margin-top: 2.8cqh;
   display: inline-flex;
   align-items: center;
@@ -445,55 +445,55 @@
   animation: hero-fade 0.7s ease 1.45s both;
 }
 @media (hover: hover) {
-  .hero-b-cta:hover {
+  .hero-classic-cta:hover {
     text-decoration-color: #2e2820;
   }
 }
 
 /*
- * B 手機版：直式畫面改成上下對角的拼貼，義勇在左上、忍在右下，交疊處在畫面中段。
+ * 手機版：直式畫面改成上下對角的拼貼，義勇在左上、忍在右下，交疊處在畫面中段。
  * 標題直排留在右上；入口與版權聲明以 px 從底部往上排，矮螢幕時形狀被壓縮、但入口不會被擠出畫面。
  */
 @media (max-width: 767px) {
-  .hero-b-wis-corner {
+  .hero-classic-wis-corner {
     width: 30cqw;
     height: 30cqh;
   }
-  .hero-b-wis-mid {
+  .hero-classic-wis-mid {
     left: 60cqw;
     width: 20cqw;
     height: 15cqh;
   }
-  .hero-b-g {
+  .hero-classic-g {
     left: 10cqw;
     top: 4cqh;
     width: 54cqw;
     height: 44cqh;
   }
-  .hero-b-s {
+  .hero-classic-s {
     left: 38cqw;
     top: 40cqh;
     width: 62cqw;
     height: 36cqh;
   }
-  .hero-b-tape {
+  .hero-classic-tape {
     padding: 5px 12px 5px 10px;
   }
-  .hero-b-tape strong {
+  .hero-classic-tape strong {
     font-size: 17px;
   }
-  .hero-b-tape span {
+  .hero-classic-tape span {
     margin-top: 2px;
     font-size: 11px;
     letter-spacing: 0.2em;
   }
-  .hero-b-title {
+  .hero-classic-title {
     left: auto;
     right: 4cqw;
     top: 3cqh;
     font-size: min(9cqw, 5.4cqh);
   }
-  .hero-b-sub {
+  .hero-classic-sub {
     left: auto;
     right: 16cqw;
     top: 4cqh;
@@ -501,7 +501,7 @@
     letter-spacing: 0.24em;
     white-space: nowrap;
   }
-  .hero-b-tags {
+  .hero-classic-tags {
     left: 4cqw;
     right: auto;
     top: auto;
@@ -509,17 +509,17 @@
     width: max(46cqw, 168px);
     gap: 8px;
   }
-  .hero-b-tag {
+  .hero-classic-tag {
     padding: 0 10px 0 26px;
     letter-spacing: 0.1em;
   }
-  .hero-b-tag::before {
+  .hero-classic-tag::before {
     left: 9px;
   }
-  .hero-b-cta {
+  .hero-classic-cta {
     margin-top: 4px;
   }
-  .hero-b-credit {
+  .hero-classic-credit {
     left: 4cqw;
     right: 4cqw;
     top: auto;
@@ -530,83 +530,83 @@
 }
 
 /*
- * B 平板直拿：畫面比例約 0.75～0.8，左右並排會把形狀拉成細長條，所以沿用手機的上下對角，
+ * 平板直拿：畫面比例約 0.75～0.8，左右並排會把形狀拉成細長條，所以沿用手機的上下對角，
  * 但兩個形狀都更寬、交疊更多。入口留在左下（和手機一樣），寬度足夠不讓標籤斷行。
  * 兩個框都比照片「瘦」，cover 由框高決定縮放；框高比 58 : 55 等於兩張照片的高度比 820 : 780，
- * 所以兩人的臉在三種平板尺寸下都一樣大（延續 M9）。改框高時要維持這個比例。
+ * 所以兩人的臉在三種平板尺寸下都一樣大，和手機一致。改框高時要維持這個比例。
  * 這裡的規則沒有 layer，會蓋過元素上的 Tailwind class（在 @layer utilities 裡）。
  */
 @media (min-width: 768px) and (orientation: portrait) {
-  .hero-b-wis-corner {
+  .hero-classic-wis-corner {
     width: 24cqw;
     height: 30cqh;
   }
-  .hero-b-wis-mid {
+  .hero-classic-wis-mid {
     left: 58cqw;
     width: 18cqw;
     height: 18cqh;
   }
-  .hero-b-g {
+  .hero-classic-g {
     left: 6cqw;
     top: 4cqh;
     width: 48cqw;
     height: 58cqh;
   }
-  .hero-b-s {
+  .hero-classic-s {
     left: 42cqw;
     top: 31cqh;
     width: 52cqw;
     height: 55cqh;
   }
-  .hero-b-strip-g {
+  .hero-classic-strip-g {
     left: 0;
     top: 56cqh;
     width: 22cqw;
     height: 3.4cqh;
   }
-  .hero-b-strip-s {
+  .hero-classic-strip-s {
     left: 62cqw;
     top: 86cqh;
     width: 30cqw;
     height: 2.4cqh;
   }
-  .hero-b-tape-g {
+  .hero-classic-tape-g {
     left: 2cqw;
     top: 36cqh;
   }
-  .hero-b-tape-s {
+  .hero-classic-tape-s {
     left: 66cqw;
     top: 80cqh;
   }
-  .hero-b-tape strong {
+  .hero-classic-tape strong {
     font-size: 2.6cqw;
   }
-  .hero-b-both {
+  .hero-classic-both {
     left: calc(47cqw - 22px);
     top: calc(59cqh - 22px);
   }
-  .hero-b-fly-1 {
+  .hero-classic-fly-1 {
     left: 40cqw;
     top: 2.5cqh;
   }
-  .hero-b-fly-2 {
+  .hero-classic-fly-2 {
     left: 90cqw;
     top: 54cqh;
   }
-  .hero-b-title {
+  .hero-classic-title {
     left: auto;
     right: 5cqw;
     top: 4cqh;
     font-size: min(6.4cqw, 5cqh);
   }
-  .hero-b-sub {
+  .hero-classic-sub {
     left: auto;
     right: 14cqw;
     top: 4.6cqh;
     font-size: 13px;
     white-space: nowrap;
   }
-  .hero-b-tags {
+  .hero-classic-tags {
     left: 5cqw;
     right: auto;
     top: auto;
@@ -614,10 +614,10 @@
     width: max(30cqw, 240px);
     gap: 10px;
   }
-  .hero-b-cta {
+  .hero-classic-cta {
     margin-top: 6px;
   }
-  .hero-b-credit {
+  .hero-classic-credit {
     left: 5cqw;
     top: auto;
     bottom: 16px;

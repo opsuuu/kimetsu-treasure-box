@@ -11,7 +11,7 @@ import shinobuPhoto from '@/assets/hero/shinobu-stand-photo.webp';
 
 /*
  * 人物圖是站長收藏的壓克力大立牌實拍，不使用官方圖檔（官方圖用在公開網站的授權無法確認）。
- * 照片保留拍攝背景（PRODUCT.md 素材規則：官方立繪不去背）；只有 D 的字母裡用去背版，
+ * 照片保留拍攝背景（PRODUCT.md 素材規則：官方立繪不去背）；只有 glass Hero 的字母裡用去背版，
  * 因為字母只透出紋理，露出窗簾背景會很亂。去背版裁到小公仔上方，只有半身。
  * 檔案都是 canvas 重新編碼的 WebP，不帶 EXIF／GPS。
  */

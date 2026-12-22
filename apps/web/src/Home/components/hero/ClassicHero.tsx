@@ -34,7 +34,7 @@ type Range = { x: [number, number]; y: [number, number] };
 
 /**
  * 散在兩個形狀周圍的花瓣（進場時飛入），落點避開照片裡的臉：大立牌和 Q 版公仔都算。
- * faces 的範圍是照片換成周邊實拍後重新量的，換照片或改 object-position 後要重新量。
+ * faces 是照片中臉的範圍（含 Q 版公仔）；換照片或改 object-position 後要重新量。
  */
 function makePetals(faces: Box[], shinobuSide: Range, giyuSide: Range) {
   const rnd = seeded(42);
@@ -176,14 +176,14 @@ const TAGS = [
 ];
 
 /**
- * B. Organic Collage：兩人各被裁成一個有機形狀，錯位疊在一起，留白很多。
+ * classic 主題的 Hero（Organic Collage）：兩人各被裁成一個有機形狀，錯位疊在一起，留白很多。
  * 水線（義勇）和紫色曲線（忍）從兩端穿過各自的形狀，在兩個形狀交疊處交會，交會點蓋上共同刀鍔。
  *
  * 進場的動勢是「把剪好的紙片放到桌上」：照片、色紙條、名牌都用小位移＋小旋轉落定，
  * 每個動作在上一個做到三、四成時就開始，約 2 秒內全部放定（時間點寫在 classicHero.css 開頭）。
  */
 function ClassicHero() {
-  const petalsRef = useFlyIn<HTMLDivElement>('.hero-b-petal', {
+  const petalsRef = useFlyIn<HTMLDivElement>('.hero-classic-petal', {
     from: petalFrom,
     delay: petalDelay,
     duration: 1600,
@@ -192,22 +192,22 @@ function ClassicHero() {
   const [vbW, vbH] = layout.vb;
 
   return (
-    <section className='hero-root hero-b' aria-label='義忍圖鑑'>
+    <section className='hero-root hero-classic' aria-label='義忍圖鑑'>
       <svg width='0' height='0' className='absolute' aria-hidden='true'>
         <defs>
-          <clipPath id='hero-b-clip-g' clipPathUnits='objectBoundingBox'>
+          <clipPath id='hero-classic-clip-g' clipPathUnits='objectBoundingBox'>
             <path d={CLIP_GIYU} />
           </clipPath>
-          <clipPath id='hero-b-clip-s' clipPathUnits='objectBoundingBox'>
+          <clipPath id='hero-classic-clip-s' clipPathUnits='objectBoundingBox'>
             <path d={CLIP_SHINOBU} />
           </clipPath>
         </defs>
       </svg>
 
       {/* 背景：青海波＋局部點綴、持續擺動的紫藤 */}
-      <Seigaiha id='hero-b-sg' color='rgba(90,140,180,.16)' />
+      <Seigaiha id='hero-classic-sg' color='rgba(90,140,180,.16)' />
       <Wisteria
-        className='hero-b-wis hero-b-wis-corner'
+        className='hero-classic-wis hero-classic-wis-corner'
         width={260}
         height={330}
         count={13}
@@ -217,7 +217,7 @@ function ClassicHero() {
         sway
       />
       <Wisteria
-        className='hero-b-wis hero-b-wis-mid'
+        className='hero-classic-wis hero-classic-wis-mid'
         width={260}
         height={190}
         count={11}
@@ -228,7 +228,7 @@ function ClassicHero() {
       />
 
       {/* 拼貼用的色紙條 */}
-      <div className='hero-b-strip is-giyu hero-b-strip-g left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-8 bg-[#8b3947]/85 max-md:left-0 max-md:top-[51cqh] max-md:h-[3.6cqh] max-md:w-[26cqw]' />
+      <div className='hero-classic-strip is-giyu hero-classic-strip-g left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-8 bg-[#8b3947]/85 max-md:left-0 max-md:top-[51cqh] max-md:h-[3.6cqh] max-md:w-[26cqw]' />
 
       {/* 義勇的斜直虛線：放在裁切形狀後面，只從形狀外露出來，不壓到人物 */}
       <svg
@@ -249,14 +249,14 @@ function ClassicHero() {
       </svg>
 
       {/* 義勇 */}
-      <div className='hero-b-shape-wrap hero-b-g'>
-        <div className='hero-b-shape'>
+      <div className='hero-classic-shape-wrap hero-classic-g'>
+        <div className='hero-classic-shape'>
           <img src={CHAR_PHOTO.giyu} alt='冨岡義勇的壓克力立牌（站長收藏實拍）' />
         </div>
       </div>
       {/* 忍 */}
-      <div className='hero-b-shape-wrap hero-b-s'>
-        <div className='hero-b-shape'>
+      <div className='hero-classic-shape-wrap hero-classic-s'>
+        <div className='hero-classic-shape'>
           <img src={CHAR_PHOTO.shinobu} alt='胡蝶忍的壓克力立牌（站長收藏實拍）' />
         </div>
       </div>
@@ -289,7 +289,7 @@ function ClassicHero() {
       </svg>
       <BothTsuba
         size={44}
-        className='hero-b-both hero-abs left-[39.7cqw] top-[56.4cqh] [animation:hero-stamp_.5s_cubic-bezier(.22,1,.36,1)_1.3s_both] max-md:left-[calc(40cqw-22px)] max-md:top-[calc(47cqh-22px)]'
+        className='hero-classic-both hero-abs left-[39.7cqw] top-[56.4cqh] [animation:hero-stamp_.5s_cubic-bezier(.22,1,.36,1)_1.3s_both] max-md:left-[calc(40cqw-22px)] max-md:top-[calc(47cqh-22px)]'
       />
 
       {/* 水滴（義勇）與花瓣（忍） */}
@@ -310,7 +310,7 @@ function ClassicHero() {
         {layout.petals.map((p, i) => (
           <svg
             key={i}
-            className='hero-b-petal hero-abs'
+            className='hero-classic-petal hero-abs'
             style={{ left: `${p.left}cqw`, top: `${p.top}cqh`, rotate: `${p.rot}deg` }}
             width={p.size}
             height={p.size}
@@ -343,18 +343,18 @@ function ClassicHero() {
       </div>
 
       {/* 忍的羽織色紙條：墊在名牌膠帶底下、疊在忍的形狀上，避開上方的紫藤 */}
-      <div className='hero-b-strip is-shinobu hero-b-strip-s left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-3 bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80 max-md:left-[52cqw] max-md:top-[79.5cqh] max-md:h-[2.4cqh] max-md:w-[40cqw]' />
+      <div className='hero-classic-strip is-shinobu hero-classic-strip-s left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-3 bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80 max-md:left-[52cqw] max-md:top-[79.5cqh] max-md:h-[2.4cqh] max-md:w-[40cqw]' />
 
       {/* 名牌膠帶 */}
       <div
-        className='hero-b-tape hero-b-tape-g left-[3.4cqw] top-[33cqh] -rotate-5 text-giyu-ink max-md:left-[1.5cqw] max-md:top-[36cqh]'
+        className='hero-classic-tape hero-classic-tape-g left-[3.4cqw] top-[33cqh] -rotate-5 text-giyu-ink max-md:left-[1.5cqw] max-md:top-[36cqh]'
         style={{ animationDelay: '.95s' }}
       >
         <strong>冨岡義勇</strong>
         <span className='text-[#8b3947]'>水柱｜水之呼吸</span>
       </div>
       <div
-        className='hero-b-tape hero-b-tape-s left-[63cqw] top-[20.5cqh] rotate-4 text-shinobu-ink max-md:left-[56cqw] max-md:top-[74cqh]'
+        className='hero-classic-tape hero-classic-tape-s left-[63cqw] top-[20.5cqh] rotate-4 text-shinobu-ink max-md:left-[56cqw] max-md:top-[74cqh]'
         style={{ animationDelay: '1.1s' }}
       >
         <strong>胡蝶忍</strong>
@@ -363,13 +363,13 @@ function ClassicHero() {
 
       {/* 蝴蝶：一隻停在義勇形狀的斜切邊上 */}
       <div
-        className='hero-b-fly-1 hero-abs left-[36cqw] top-[5.6cqh] hero-fly-r max-md:left-[53cqw] max-md:top-[1cqh]'
+        className='hero-classic-fly-1 hero-abs left-[36cqw] top-[5.6cqh] hero-fly-r max-md:left-[53cqw] max-md:top-[1cqh]'
         style={{ animationDelay: '1s' }}
       >
         <Butterfly size={42} colors={['#c9b3ec', '#f2b7c6']} flaps={6} delay={1.3} restAt={3.2} />
       </div>
       <div
-        className='hero-b-fly-2 hero-abs left-[73cqw] top-[42cqh] hero-fly-r max-md:left-[87cqw] max-md:top-[52cqh]'
+        className='hero-classic-fly-2 hero-abs left-[73cqw] top-[42cqh] hero-fly-r max-md:left-[87cqw] max-md:top-[52cqh]'
         style={{ animationDelay: '1.3s' }}
       >
         <Butterfly
@@ -383,17 +383,17 @@ function ClassicHero() {
       </div>
 
       {/* 版權聲明 */}
-      <HeroCredit className='hero-b-credit' />
+      <HeroCredit className='hero-classic-credit' />
 
       {/* 標題與入口 */}
-      <h1 className='hero-b-title'>義忍圖鑑</h1>
-      <p className='hero-b-sub'>冨岡義勇 × 胡蝶忍　周邊收藏典藏</p>
-      <nav className='hero-b-tags' aria-label='收藏圖鑑入口'>
+      <h1 className='hero-classic-title'>義忍圖鑑</h1>
+      <p className='hero-classic-sub'>冨岡義勇 × 胡蝶忍　周邊收藏典藏</p>
+      <nav className='hero-classic-tags' aria-label='收藏圖鑑入口'>
         {TAGS.map((t, i) => (
           <Link
             key={t.to}
             to={t.to}
-            className='hero-b-tag'
+            className='hero-classic-tag'
             style={{ rotate: `${t.rot}deg`, animationDelay: `${1.1 + i * 0.08}s` }}
           >
             {t.mark}
@@ -401,7 +401,7 @@ function ClassicHero() {
             <ArrowRight className='hero-arrow' size={14} strokeWidth={1.4} aria-hidden='true' />
           </Link>
         ))}
-        <Link to={ENTRIES.all.to} className='hero-b-cta'>
+        <Link to={ENTRIES.all.to} className='hero-classic-cta'>
           {ENTRIES.all.label}
           <ArrowRight size={14} strokeWidth={1.4} aria-hidden='true' />
         </Link>

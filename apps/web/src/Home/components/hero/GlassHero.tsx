@@ -178,7 +178,7 @@ function KineticWord({ word, image, gradient, delay, className }: WordProps) {
 
   return (
     <svg
-      className={`hero-d-word ${className}`}
+      className={`hero-glass-word ${className}`}
       viewBox={`-10 0 ${width + 20} ${height}`}
       aria-hidden='true'
     >
@@ -220,7 +220,7 @@ function KineticWord({ word, image, gradient, delay, className }: WordProps) {
         )}
       </defs>
       {letters.map((l, i) => (
-        <g key={i} className='hero-d-letter' style={{ animationDelay: `${delay + i * 0.06}s` }}>
+        <g key={i} className='hero-glass-letter' style={{ animationDelay: `${delay + i * 0.06}s` }}>
           <g clipPath={`url(#${uid}c${i})`}>
             <rect x={l.x - 20} y='0' width={l.w + 40} height={height} fill={`url(#${uid}g)`} />
             <image
@@ -258,45 +258,45 @@ function KineticWord({ word, image, gradient, delay, className }: WordProps) {
 }
 
 /**
- * D. Kinetic Typography：GIYU 與 SHINOBU 兩個大字就是主視覺，左上、右下對角錯開。
+ * glass 主題的 Hero（Kinetic Typography）：GIYU 與 SHINOBU 兩個大字就是主視覺，左上、右下對角錯開。
  * 人物圖只從字母裡透出來；六角形（義勇刀鍔外框）、水滴、蝶翼（忍刀鍔）等幾何形在字之間定位。
  */
 function GlassHero() {
   const drops = DROPS[useHeroLayout()];
 
   return (
-    <section className='hero-root hero-d' aria-label='義忍圖鑑'>
+    <section className='hero-root hero-glass' aria-label='義忍圖鑑'>
       <KineticWord
         word='GIYU'
         image={GIYU_IMAGE}
         gradient={GIYU_GRADIENT}
         delay={0.1}
-        className='hero-d-w-giyu left-[3cqw] top-[3cqh] w-[57cqw] max-md:left-[4cqw] max-md:top-[20px] max-md:h-[15.6cqw] max-md:w-auto'
+        className='hero-glass-w-giyu left-[3cqw] top-[3cqh] w-[57cqw] max-md:left-[4cqw] max-md:top-[20px] max-md:h-[15.6cqw] max-md:w-auto'
       />
       <KineticWord
         word='SHINOBU'
         image={SHINOBU_IMAGE}
         gradient={SHINOBU_GRADIENT}
         delay={0.4}
-        className='hero-d-w-shinobu right-[3cqw] bottom-[2cqh] w-[63cqw] max-md:right-[4cqw] max-md:bottom-[190px] max-md:h-[15.6cqw] max-md:w-auto'
+        className='hero-glass-w-shinobu right-[3cqw] bottom-[2cqh] w-[63cqw] max-md:right-[4cqw] max-md:bottom-[190px] max-md:h-[15.6cqw] max-md:w-auto'
       />
 
       {/* 對角之間的細線與刻度 */}
-      <div className='hero-d-rule hero-d-rule-h left-0 right-0 top-[47cqh] bg-[#5a49b0]/25 max-md:top-[calc(64px+48cqw)]' />
+      <div className='hero-glass-rule hero-glass-rule-h left-0 right-0 top-[47cqh] bg-[#5a49b0]/25 max-md:top-[calc(64px+48cqw)]' />
       <div
-        className='hero-d-rule hero-d-rule-v left-[62cqw] top-[6cqh] h-[38cqh]! w-px bg-[#5a49b0]/20 max-md:hidden'
+        className='hero-glass-rule hero-glass-rule-v left-[62cqw] top-[6cqh] h-[38cqh]! w-px bg-[#5a49b0]/20 max-md:hidden'
         style={{ animationDuration: '1.1s', animationDelay: '.2s' }}
       />
 
       {/* 義勇的幾何：六角外框＋水滴 */}
       <svg
-        className='hero-d-tsuba-g hero-abs left-[66cqw] top-[7cqh] h-[34cqh] w-[34cqh] hero-d-spin max-md:left-[46cqw] max-md:top-[calc(40px+14cqw)] max-md:size-[34cqw]'
+        className='hero-glass-tsuba-g hero-abs left-[66cqw] top-[7cqh] h-[34cqh] w-[34cqh] hero-glass-spin max-md:left-[46cqw] max-md:top-[calc(40px+14cqw)] max-md:size-[34cqw]'
         viewBox='0 0 24 24'
         style={{ animationDelay: '.7s' }}
         aria-hidden='true'
       >
         {/* 進場結束後整個刀鍔緩慢上下浮動；外圈虛線環另外自轉 */}
-        <g className='hero-d-float'>
+        <g className='hero-glass-float'>
           {/* 外圈 6 段帶子：內外細條用不同深淺的藍，做出旋轉交疊的層次 */}
           {GIYU_BANDS.map(([outer, inner], i) => (
             <g key={i}>
@@ -316,7 +316,7 @@ function GlassHero() {
           />
         </g>
         <circle
-          className='hero-d-orbit'
+          className='hero-glass-orbit'
           cx='12'
           cy='12'
           r='11.4'
@@ -328,13 +328,13 @@ function GlassHero() {
       </svg>
       {/* 刀鍔下方週期性滴落的水滴與落點漣漪 */}
       <svg
-        className='hero-d-drip-box hero-abs left-[62.2cqw] top-[24cqh] h-[22cqh] w-[4cqw] overflow-visible max-md:left-[39cqw] max-md:top-[calc(40px+31cqw)] max-md:h-[22cqw] max-md:w-[7cqw]'
+        className='hero-glass-drip-box hero-abs left-[62.2cqw] top-[24cqh] h-[22cqh] w-[4cqw] overflow-visible max-md:left-[39cqw] max-md:top-[calc(40px+31cqw)] max-md:h-[22cqw] max-md:w-[7cqw]'
         viewBox='0 0 40 120'
         aria-hidden='true'
       >
-        <path className='hero-d-drip' d={DROP} transform='translate(20 14)' fill='#6aa0d8' />
+        <path className='hero-glass-drip' d={DROP} transform='translate(20 14)' fill='#6aa0d8' />
         <ellipse
-          className='hero-d-ripple'
+          className='hero-glass-ripple'
           cx='20'
           cy='112'
           rx='18'
@@ -358,13 +358,13 @@ function GlassHero() {
         </svg>
       ))}
       <p
-        className='hero-d-cn hero-d-cn-g left-[89cqw] top-[9cqh] text-[2.4cqw] tracking-[.16em] text-giyu-ink [writing-mode:vertical-rl] max-md:left-[89cqw] max-md:top-[20px] max-md:text-[18px]'
+        className='hero-glass-cn hero-glass-cn-g left-[89cqw] top-[9cqh] text-[2.4cqw] tracking-[.16em] text-giyu-ink [writing-mode:vertical-rl] max-md:left-[89cqw] max-md:top-[20px] max-md:text-[18px]'
         style={{ animationDelay: '.9s' }}
       >
         冨岡義勇
       </p>
       <p
-        className='hero-d-cn hero-d-cn-gsub left-[86.4cqw] top-[10cqh] text-[max(12px,.9cqw)] font-normal tracking-[.3em] text-[#8b3947] [writing-mode:vertical-rl] max-md:left-[83cqw] max-md:top-[22px] max-md:tracking-[.2em]'
+        className='hero-glass-cn hero-glass-cn-gsub left-[86.4cqw] top-[10cqh] text-[max(12px,.9cqw)] font-normal tracking-[.3em] text-[#8b3947] [writing-mode:vertical-rl] max-md:left-[83cqw] max-md:top-[22px] max-md:tracking-[.2em]'
         style={{ animationDelay: '1s' }}
       >
         水柱｜水之呼吸
@@ -372,15 +372,15 @@ function GlassHero() {
 
       {/* 忍的幾何：蝶翼 */}
       <svg
-        className='hero-d-tsuba-s hero-abs left-[34cqw] top-[49cqh] h-[26cqh] w-[26cqh] hero-d-spin max-md:top-auto max-md:left-[8cqw] max-md:bottom-[calc(190px+17cqw)] max-md:size-[34cqw]'
+        className='hero-glass-tsuba-s hero-abs left-[34cqw] top-[49cqh] h-[26cqh] w-[26cqh] hero-glass-spin max-md:top-auto max-md:left-[8cqw] max-md:bottom-[calc(190px+17cqw)] max-md:size-[34cqw]'
         viewBox='0 0 24 24'
         style={{ animationDelay: '.95s' }}
         aria-hidden='true'
       >
         {/* 和義勇的刀鍔錯開相位浮動，兩邊不會同步上下 */}
-        <g className='hero-d-float' style={{ animationDelay: '4.2s' }}>
+        <g className='hero-glass-float' style={{ animationDelay: '4.2s' }}>
           {/* 翅膀（含內層與翅脈）往中心收合再張開，中央橢圓環不動 */}
-          <g className='hero-d-flap'>
+          <g className='hero-glass-flap'>
             <path
               d={SHINOBU_WINGS_LEFT}
               fill='rgb(255 255 255 / .5)'
@@ -434,9 +434,9 @@ function GlassHero() {
             strokeWidth='.08'
           />
         </g>
-        {/* 手機與平板兩個刀鍔一樣大，忍這側也加上和義勇同款的外圈，兩邊份量才對等；桌機維持原本的配置 */}
+        {/* 手機與平板兩個刀鍔一樣大，忍這側也加上和義勇同款的外圈，兩邊份量才對等；桌機不顯示這圈 */}
         <circle
-          className='hero-d-orbit hero-d-orbit-s md:hidden'
+          className='hero-glass-orbit hero-glass-orbit-s md:hidden'
           cx='12'
           cy='12'
           r='11.4'
@@ -448,14 +448,14 @@ function GlassHero() {
       </svg>
       {/* 蝶翼周圍持續往上飄散的鱗粉，和義勇那側往下落的水滴對稱 */}
       <svg
-        className='hero-d-dust-box hero-abs left-[calc(34cqw-4cqh)] top-[38cqh] h-[37cqh] w-[34cqh] overflow-visible max-md:top-auto max-md:left-[2.8cqw] max-md:bottom-[calc(190px+17cqw)] max-md:h-[48.4cqw] max-md:w-[44.5cqw]'
+        className='hero-glass-dust-box hero-abs left-[calc(34cqw-4cqh)] top-[38cqh] h-[37cqh] w-[34cqh] overflow-visible max-md:top-auto max-md:left-[2.8cqw] max-md:bottom-[calc(190px+17cqw)] max-md:h-[48.4cqw] max-md:w-[44.5cqw]'
         viewBox='0 0 34 37'
         aria-hidden='true'
       >
         {DUST.map((d, i) => (
           <circle
             key={i}
-            className={i % 2 ? 'hero-d-dust is-left' : 'hero-d-dust'}
+            className={i % 2 ? 'hero-glass-dust is-left' : 'hero-glass-dust'}
             cx={d.cx}
             cy={d.cy}
             r={d.r}
@@ -465,7 +465,7 @@ function GlassHero() {
         ))}
       </svg>
       <p
-        className='hero-d-cn hero-d-cn-s left-[48cqw] top-[56cqh] flex items-baseline gap-4 text-[2.4cqw] tracking-[.16em] text-shinobu-ink max-md:top-auto max-md:left-[50cqw] max-md:bottom-[calc(190px+28cqw)] max-md:flex-col max-md:items-start max-md:gap-1 max-md:text-[26px]'
+        className='hero-glass-cn hero-glass-cn-s left-[48cqw] top-[56cqh] flex items-baseline gap-4 text-[2.4cqw] tracking-[.16em] text-shinobu-ink max-md:top-auto max-md:left-[50cqw] max-md:bottom-[calc(190px+28cqw)] max-md:flex-col max-md:items-start max-md:gap-1 max-md:text-[26px]'
         style={{ animationDelay: '1.2s' }}
       >
         胡蝶忍
@@ -475,13 +475,13 @@ function GlassHero() {
       </p>
 
       {/* 版權聲明 */}
-      <HeroCredit className='hero-d-credit' />
+      <HeroCredit className='hero-glass-credit' />
 
       {/* 品牌與入口 */}
-      <div className='hero-d-brand'>
+      <div className='hero-glass-brand'>
         <h1>義忍圖鑑</h1>
         <p>冨岡義勇 × 胡蝶忍　周邊收藏典藏</p>
-        <nav className='hero-d-entries' aria-label='收藏圖鑑入口'>
+        <nav className='hero-glass-entries' aria-label='收藏圖鑑入口'>
           {[
             { key: 'GIYU', ...ENTRIES.giyu, color: 'text-giyu-ink' },
             { key: 'BOTH', ...ENTRIES.both, color: 'text-both-ink' },
@@ -490,7 +490,7 @@ function GlassHero() {
             <Link
               key={e.key}
               to={e.to}
-              className='hero-d-entry'
+              className='hero-glass-entry'
               style={{ animationDelay: `${1 + i * 0.08}s` }}
             >
               <b className={e.color}>{e.key}</b>
@@ -500,7 +500,7 @@ function GlassHero() {
           ))}
           <Link
             to={ENTRIES.all.to}
-            className='hero-d-entry is-primary'
+            className='hero-glass-entry is-primary'
             style={{ animationDelay: '1.3s' }}
           >
             {ENTRIES.all.label}

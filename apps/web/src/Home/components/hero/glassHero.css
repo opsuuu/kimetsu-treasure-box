@@ -1,17 +1,17 @@
 /*
- * D. Kinetic Typography（glass 主題的首頁 Hero）。共用的容器與 keyframes 在 hero.css。
+ * glass 主題的首頁 Hero（Kinetic Typography：大型動態字）。共用的容器與 keyframes 在 hero.css。
  * 桌機以 1280 細修；4:3 橫向、手機與平板直拿的覆寫寫在檔案尾端。
  * :hover 都包在 @media (hover: hover)：iOS Safari 觸控後 :hover 會一直套著，要點別處才取消；
  * 和 Tailwind v4 的 hover: variant 做法一致。
  */
 
-.hero-d a:focus-visible {
+.hero-glass a:focus-visible {
   outline: 2px solid #1d1b3a;
   outline-offset: 3px;
 }
 
 /* ================================================================
- * D. Kinetic Typography：大型動態字
+ * 基本版型（以桌機為準，手機、平板的覆寫在檔案尾端）
  * ================================================================ */
 
 /*
@@ -21,7 +21,7 @@
  * 持續動畫（虛線環 2s、浮動 2.2s、滴水 2.4s、蝶翼開合與鱗粉 2.6s 起）銜接在後面。
  */
 
-.hero-d {
+.hero-glass {
   background:
     linear-gradient(rgb(90 73 176 / 0.06) 1px, transparent 1px) 0 0 / 4cqw 4cqw,
     linear-gradient(90deg, rgb(90 73 176 / 0.06) 1px, transparent 1px) 0 0 / 4cqw 4cqw,
@@ -29,7 +29,7 @@
   color: #1d1b3a;
 }
 /* overflow: hidden 是字母升起時的裁切框：字母在框外（基線下方）時看不到 */
-.hero-d-word {
+.hero-glass-word {
   position: absolute;
   overflow: hidden;
 }
@@ -38,7 +38,7 @@
     transform: translateY(105%);
   }
 }
-.hero-d-letter {
+.hero-glass-letter {
   transform-box: fill-box;
   animation: hero-letter-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -51,46 +51,46 @@
     opacity: 1;
   }
 }
-.hero-d-spin {
+.hero-glass-spin {
   animation: hero-spin-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.hero-d-rule {
+.hero-glass-rule {
   position: absolute;
   height: 1px;
   transform-origin: left;
-  animation: hero-d-rule 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-glass-rule 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes hero-d-rule {
+@keyframes hero-glass-rule {
   from {
     transform: scaleX(0);
   }
 }
-.hero-d-brand {
+.hero-glass-brand {
   position: absolute;
   left: 4cqw;
   top: 52cqh;
   width: 25cqw;
 }
-.hero-d-brand h1 {
+.hero-glass-brand h1 {
   font-size: 3.2cqw;
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.1;
   animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both;
 }
-.hero-d-brand p {
+.hero-glass-brand p {
   margin-top: 1.2cqh;
   font-size: max(12px, 0.95cqw);
   letter-spacing: 0.18em;
   color: #46446c;
   animation: hero-fade 0.8s ease 0.9s both;
 }
-.hero-d-entries {
+.hero-glass-entries {
   margin-top: 3cqh;
   display: grid;
   gap: 8px;
 }
-.hero-d-entry {
+.hero-glass-entry {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -107,7 +107,7 @@
     translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.hero-d-entry b {
+.hero-glass-entry b {
   font-family: var(--font-sans);
   font-size: 0.78em;
   font-weight: 700;
@@ -115,51 +115,51 @@
   width: 5.6em;
 }
 @media (hover: hover) {
-  .hero-d-entry:hover {
+  .hero-glass-entry:hover {
     background: rgb(255 255 255 / 0.85);
     translate: 4px 0;
   }
 }
-.hero-d-entry .hero-arrow {
+.hero-glass-entry .hero-arrow {
   margin-left: auto;
 }
-.hero-d-entry.is-primary {
+.hero-glass-entry.is-primary {
   background: #1d1b3a;
   border-color: #1d1b3a;
   color: #fff;
 }
 @media (hover: hover) {
-  .hero-d-entry.is-primary:hover {
+  .hero-glass-entry.is-primary:hover {
     background: #36335e;
   }
 }
-.hero-d-cn {
+.hero-glass-cn {
   position: absolute;
   font-weight: 600;
   animation: hero-fade 0.7s ease both;
 }
 
-/* D 進場結束後的持續動態：只在刀鍔區，幅度小、週期長，不搶大字 */
-@keyframes hero-d-float {
+/* 進場結束後的持續動態：只在刀鍔區，幅度小、週期長，不搶大字 */
+@keyframes hero-glass-float {
   50% {
     transform: translateY(-0.35px);
   }
 }
-.hero-d-float {
-  animation: hero-d-float 6s ease-in-out 2.2s infinite;
+.hero-glass-float {
+  animation: hero-glass-float 6s ease-in-out 2.2s infinite;
 }
-@keyframes hero-d-orbit {
+@keyframes hero-glass-orbit {
   to {
     transform: rotate(360deg);
   }
 }
-.hero-d-orbit {
+.hero-glass-orbit {
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: hero-d-orbit 40s linear 2s infinite;
+  animation: hero-glass-orbit 40s linear 2s infinite;
 }
 /* 水滴與漣漪共用同一個週期：水滴在 55% 落地，漣漪接著擴散 */
-@keyframes hero-d-drip {
+@keyframes hero-glass-drip {
   0%,
   8% {
     opacity: 0;
@@ -178,11 +178,11 @@
     translate: 0 92px;
   }
 }
-.hero-d-drip {
+.hero-glass-drip {
   opacity: 0;
-  animation: hero-d-drip 3.6s cubic-bezier(0.55, 0, 0.9, 0.5) 2.4s infinite;
+  animation: hero-glass-drip 3.6s cubic-bezier(0.55, 0, 0.9, 0.5) 2.4s infinite;
 }
-@keyframes hero-d-ripple {
+@keyframes hero-glass-ripple {
   0%,
   55% {
     opacity: 0;
@@ -196,17 +196,17 @@
     transform: scale(1);
   }
 }
-.hero-d-ripple {
+.hero-glass-ripple {
   opacity: 0;
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: hero-d-ripple 3.6s ease-out 2.4s infinite;
+  animation: hero-glass-ripple 3.6s ease-out 2.4s infinite;
 }
 /*
  * 蝶翼開合：以刀鍔中心為軸左右收合，停頓較長，像停著的蝴蝶偶爾拍翅。
  * 只收到約八成寬：收得更窄時中央橢圓環不動、翅膀被擠成細長 X，看起來像刀鍔變形
  */
-@keyframes hero-d-flap {
+@keyframes hero-glass-flap {
   0%,
   60%,
   100% {
@@ -222,12 +222,12 @@
     transform: scaleX(0.88);
   }
 }
-.hero-d-flap {
+.hero-glass-flap {
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: hero-d-flap 4.5s ease-in-out 2.6s infinite;
+  animation: hero-glass-flap 4.5s ease-in-out 2.6s infinite;
 }
-.hero-d-credit {
+.hero-glass-credit {
   position: absolute;
   right: 3cqw;
   bottom: calc(53cqh + 8px);
@@ -244,18 +244,18 @@
   white-space: nowrap;
   animation: hero-fade 0.8s ease 1.4s both;
 }
-.hero-d-credit a {
+.hero-glass-credit a {
   color: #36335e;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 @media (hover: hover) {
-  .hero-d-credit a:hover {
+  .hero-glass-credit a:hover {
     color: #5a49b0;
   }
 }
 /* 忍的鱗粉：往上飄並淡出，單數顆往左偏、雙數顆往右偏 */
-@keyframes hero-d-dust {
+@keyframes hero-glass-dust {
   0% {
     opacity: 0;
     translate: 0 0;
@@ -268,7 +268,7 @@
     translate: 2px -14px;
   }
 }
-@keyframes hero-d-dust-left {
+@keyframes hero-glass-dust-left {
   0% {
     opacity: 0;
     translate: 0 0;
@@ -281,28 +281,28 @@
     translate: -2px -14px;
   }
 }
-.hero-d-dust {
+.hero-glass-dust {
   opacity: 0;
-  animation: hero-d-dust 5s ease-out infinite;
+  animation: hero-glass-dust 5s ease-out infinite;
 }
-.hero-d-dust.is-left {
-  animation-name: hero-d-dust-left;
+.hero-glass-dust.is-left {
+  animation-name: hero-glass-dust-left;
 }
 
 /*
- * D 桌機版在比例較窄的橫向畫面（Hero 寬高比 < 1.6，例如 1024×768、1366×1024 橫拿平板、1280×1024 螢幕）：
+ * 桌機版在比例較窄的橫向畫面（Hero 寬高比 < 1.6，例如 1024×768、1366×1024 橫拿平板、1280×1024 螢幕）：
  * 刀鍔的大小用 cqh、位置用 cqw，比例越接近 4:3，刀鍔相對越寬，會撞到旁邊用 cqw 定位的東西。
  * 「胡蝶忍」改成接在忍刀鍔實際的右緣後面；義勇刀鍔縮小，讓下方的版權聲明（高度固定約 53px）不疊上去。
  * 直向畫面（寬高比 < 1）由手機、平板版處理。
  */
 @media (min-width: 768px) {
   @container (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 8 / 5) {
-    .hero-d-tsuba-g {
+    .hero-glass-tsuba-g {
       top: 6cqh;
       width: 30cqh;
       height: 30cqh;
     }
-    .hero-d-cn-s {
+    .hero-glass-cn-s {
       left: calc(34cqw + 26cqh + 16px);
     }
   }
@@ -312,7 +312,7 @@
    * 所以義勇刀鍔沿用上面 4:3 的尺寸。
    */
   @container (min-aspect-ratio: 1 / 1) and (max-height: 860px) {
-    .hero-d-tsuba-g {
+    .hero-glass-tsuba-g {
       top: 6cqh;
       width: 30cqh;
       height: 30cqh;
@@ -321,31 +321,31 @@
 }
 
 /*
- * D 手機版：上半是 GIYU＋直排名字、品牌＋義勇刀鍔（右）；下半鏡像，忍刀鍔（左，和義勇刀鍔同大）＋名字、
+ * 手機版：上半是 GIYU＋直排名字、品牌＋義勇刀鍔（右）；下半鏡像，忍刀鍔（左，和義勇刀鍔同大）＋名字、
  * 一行 SHINOBU、入口。兩個大字用同一個高度，字級才一致（GIYU 字少，自然比 SHINOBU 窄）；
  * 品牌與 GIYU、SHINOBU 與入口之間各留約 28px，避免擠成一團。
  * 字和刀鍔都跟著寬度縮放，所以 Hero 高度也用寬度算、剛好放下內容，上下兩塊固定間隔約 48px：
  * 上半到 40px＋48cqw、下半從底部往上 190px＋51cqw，加上間隔＝278px＋99vw（手機上 Hero 寬＝視窗寬）。
  */
 @media (max-width: 767px) {
-  .hero-d {
+  .hero-glass {
     height: calc(278px + 99vw);
     background:
       linear-gradient(rgb(90 73 176 / 0.06) 1px, transparent 1px) 0 0 / 8cqw 8cqw,
       linear-gradient(90deg, rgb(90 73 176 / 0.06) 1px, transparent 1px) 0 0 / 8cqw 8cqw,
       var(--th-glass-ground, #f1f2fb);
   }
-  .hero-d-brand {
+  .hero-glass-brand {
     position: static;
     width: auto;
   }
-  .hero-d-brand h1 {
+  .hero-glass-brand h1 {
     position: absolute;
     left: 4cqw;
     top: calc(48px + 15.6cqw);
     font-size: 26px;
   }
-  .hero-d-brand p {
+  .hero-glass-brand p {
     position: absolute;
     left: 4cqw;
     top: calc(88px + 15.6cqw);
@@ -357,7 +357,7 @@
     /* 只在空白處斷行，兩人名字一行、「周邊收藏典藏」一行 */
     word-break: keep-all;
   }
-  .hero-d-entries {
+  .hero-glass-entries {
     position: absolute;
     left: 4cqw;
     right: 4cqw;
@@ -365,17 +365,17 @@
     margin: 0;
     grid-template-columns: 1fr 1fr;
   }
-  .hero-d-entry {
+  .hero-glass-entry {
     gap: 6px;
     padding: 0 12px;
     font-size: 13px;
     letter-spacing: 0.06em;
   }
-  .hero-d-entry b {
+  .hero-glass-entry b {
     width: auto;
     letter-spacing: 0.12em;
   }
-  .hero-d-credit {
+  .hero-glass-credit {
     left: 4cqw;
     right: 4cqw;
     bottom: 10px;
@@ -386,77 +386,77 @@
 }
 
 /*
- * D 平板直拿：和手機一樣上下鏡像（上半 GIYU＋義勇刀鍔、下半忍刀鍔＋SHINOBU），兩個刀鍔一樣大（36cqw）。
+ * 平板直拿：和手機一樣上下鏡像（上半 GIYU＋義勇刀鍔、下半忍刀鍔＋SHINOBU），兩個刀鍔一樣大（36cqw）。
  * 平板比手機寬，入口不放在最底部，改成和桌機一樣收在品牌區塊裡，排在 GIYU 下方、義勇刀鍔左邊。
- * 上半的高度取「品牌區塊（約 290px）」和「義勇刀鍔」兩者中較高的：--hero-d-top-end。
+ * 上半的高度取「品牌區塊（約 290px）」和「義勇刀鍔」兩者中較高的：--hero-glass-top-end。
  * 下半從底部往上排：聲明 → SHINOBU（底部 94px）→ 忍刀鍔，和 Hero 高度一起都用寬度算，
  * Hero 高度＝上半＋73px（橫線上下的間隔）＋94px＋51vw（SHINOBU 到忍刀鍔頂端）。
  * Hero 自己不能用 cqw（它就是容器），所以高度改用 vw；平板上 Hero 寬＝視窗寬。
  */
 @media (min-width: 768px) and (orientation: portrait) {
-  .hero-d {
-    --hero-d-top-end: max(354px + 13cqw, 32px + 45cqw);
+  .hero-glass {
+    --hero-glass-top-end: max(354px + 13cqw, 32px + 45cqw);
     height: calc(max(354px + 13vw, 32px + 45vw) + 167px + 51vw);
   }
-  .hero-d-w-giyu {
+  .hero-glass-w-giyu {
     left: 5cqw;
     top: 32px;
     width: auto;
     height: 13cqw;
   }
-  .hero-d-w-shinobu {
+  .hero-glass-w-shinobu {
     right: 5cqw;
     bottom: 94px;
     width: auto;
     height: 13cqw;
   }
-  .hero-d-rule-h {
-    top: calc(var(--hero-d-top-end) + 36px);
+  .hero-glass-rule-h {
+    top: calc(var(--hero-glass-top-end) + 36px);
   }
-  .hero-d-rule-v {
+  .hero-glass-rule-v {
     display: none;
   }
-  .hero-d-tsuba-g {
+  .hero-glass-tsuba-g {
     left: 48cqw;
     top: calc(32px + 9cqw);
     width: 36cqw;
     height: 36cqw;
   }
-  .hero-d-drip-box {
+  .hero-glass-drip-box {
     left: 42.6cqw;
     top: calc(32px + 27cqw);
     width: 7.4cqw;
     height: 23.3cqw;
   }
-  .hero-d-cn-g {
+  .hero-glass-cn-g {
     left: 91cqw;
     top: 32px;
     font-size: max(22px, 2.8cqw);
   }
-  .hero-d-cn-gsub {
+  .hero-glass-cn-gsub {
     left: 87.5cqw;
     top: 34px;
     font-size: max(12px, 1.4cqw);
     letter-spacing: 0.24em;
   }
-  .hero-d-tsuba-s {
+  .hero-glass-tsuba-s {
     left: 10cqw;
     top: auto;
     bottom: calc(94px + 15cqw);
     width: 36cqw;
     height: 36cqw;
   }
-  .hero-d-orbit-s {
+  .hero-glass-orbit-s {
     display: inline;
   }
-  .hero-d-dust-box {
+  .hero-glass-dust-box {
     left: 4.5cqw;
     top: auto;
     bottom: calc(94px + 15cqw);
     width: 47.1cqw;
     height: 51.2cqw;
   }
-  .hero-d-cn-s {
+  .hero-glass-cn-s {
     left: 54cqw;
     top: auto;
     bottom: calc(94px + 27cqw);
@@ -465,26 +465,26 @@
     gap: 4px;
     font-size: max(30px, 3.6cqw);
   }
-  .hero-d-brand {
+  .hero-glass-brand {
     left: 5cqw;
     top: calc(64px + 13cqw);
     width: 34cqw;
   }
-  .hero-d-brand h1 {
+  .hero-glass-brand h1 {
     font-size: max(30px, 3.6cqw);
   }
-  .hero-d-brand p {
+  .hero-glass-brand p {
     font-size: 13px;
     line-height: 1.7;
     word-break: keep-all;
   }
-  .hero-d-entries {
+  .hero-glass-entries {
     margin-top: 24px;
   }
-  .hero-d-entry {
+  .hero-glass-entry {
     font-size: 14px;
   }
-  .hero-d-credit {
+  .hero-glass-credit {
     left: 5cqw;
     right: auto;
     bottom: 16px;
