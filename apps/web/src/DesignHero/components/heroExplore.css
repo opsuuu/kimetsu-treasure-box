@@ -799,6 +799,101 @@
   }
 }
 
+/*
+ * B 平板直拿：畫面比例約 0.75～0.8，左右並排會把形狀拉成細長條，所以沿用手機的上下對角，
+ * 但兩個形狀都更寬、交疊更多。入口留在左下（和手機一樣），寬度足夠不讓標籤斷行。
+ * 兩個框都比照片「瘦」，cover 由框高決定縮放；框高比 58 : 55 等於兩張照片的高度比 820 : 780，
+ * 所以兩人的臉在三種平板尺寸下都一樣大（延續 M9）。改框高時要維持這個比例。
+ * 這裡的規則沒有 layer，會蓋過元素上的 Tailwind class（在 @layer utilities 裡）。
+ */
+@media (min-width: 768px) and (orientation: portrait) {
+  .hx-b-wis-corner {
+    width: 24cqw;
+    height: 30cqh;
+  }
+  .hx-b-wis-mid {
+    left: 58cqw;
+    width: 18cqw;
+    height: 18cqh;
+  }
+  .hx-b-g {
+    left: 6cqw;
+    top: 4cqh;
+    width: 48cqw;
+    height: 58cqh;
+  }
+  .hx-b-s {
+    left: 42cqw;
+    top: 31cqh;
+    width: 52cqw;
+    height: 55cqh;
+  }
+  .hx-b-strip-g {
+    left: 0;
+    top: 56cqh;
+    width: 22cqw;
+    height: 3.4cqh;
+  }
+  .hx-b-strip-s {
+    left: 62cqw;
+    top: 86cqh;
+    width: 30cqw;
+    height: 2.4cqh;
+  }
+  .hx-b-tape-g {
+    left: 2cqw;
+    top: 36cqh;
+  }
+  .hx-b-tape-s {
+    left: 66cqw;
+    top: 80cqh;
+  }
+  .hx-b-tape strong {
+    font-size: 2.6cqw;
+  }
+  .hx-b-both {
+    left: calc(47cqw - 22px);
+    top: calc(59cqh - 22px);
+  }
+  .hx-b-fly-1 {
+    left: 40cqw;
+    top: 2.5cqh;
+  }
+  .hx-b-fly-2 {
+    left: 90cqw;
+    top: 54cqh;
+  }
+  .hx-b-title {
+    left: auto;
+    right: 5cqw;
+    top: 4cqh;
+    font-size: min(6.4cqw, 5cqh);
+  }
+  .hx-b-sub {
+    left: auto;
+    right: 14cqw;
+    top: 4.6cqh;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .hx-b-tags {
+    left: 5cqw;
+    right: auto;
+    top: auto;
+    bottom: 76px;
+    width: max(30cqw, 240px);
+    gap: 10px;
+  }
+  .hx-b-cta {
+    margin-top: 6px;
+  }
+  .hx-b-credit {
+    left: 5cqw;
+    top: auto;
+    bottom: 16px;
+  }
+}
+
 /* ================================================================
  * C. Fluid Exhibition：抽象流體（不用人物圖）
  * ================================================================ */
@@ -1271,5 +1366,112 @@
     font-size: 10px;
     text-align: left;
     white-space: normal;
+  }
+}
+
+/*
+ * D 平板直拿：和手機一樣上下鏡像（上半 GIYU＋義勇刀鍔、下半忍刀鍔＋SHINOBU），兩個刀鍔一樣大（36cqw）。
+ * 平板比手機寬，入口不放在最底部，改成和桌機一樣收在品牌區塊裡，排在 GIYU 下方、義勇刀鍔左邊。
+ * 上半的高度取「品牌區塊（約 290px）」和「義勇刀鍔」兩者中較高的：--hx-d-top-end。
+ * 下半從底部往上排：聲明 → SHINOBU（底部 94px）→ 忍刀鍔，和 Hero 高度一起都用寬度算，
+ * Hero 高度＝上半＋73px（橫線上下的間隔）＋94px＋51vw（SHINOBU 到忍刀鍔頂端）。
+ * Hero 自己不能用 cqw（它就是容器），所以高度改用 vw；平板上 Hero 寬＝視窗寬。
+ */
+@media (min-width: 768px) and (orientation: portrait) {
+  .hx-d {
+    --hx-d-top-end: max(354px + 13cqw, 32px + 45cqw);
+    height: calc(max(354px + 13vw, 32px + 45vw) + 167px + 51vw);
+  }
+  .hx-d-w-giyu {
+    left: 5cqw;
+    top: 32px;
+    width: auto;
+    height: 13cqw;
+  }
+  .hx-d-w-shinobu {
+    right: 5cqw;
+    bottom: 94px;
+    width: auto;
+    height: 13cqw;
+  }
+  .hx-d-rule-h {
+    top: calc(var(--hx-d-top-end) + 36px);
+  }
+  .hx-d-rule-v {
+    display: none;
+  }
+  .hx-d-tsuba-g {
+    left: 48cqw;
+    top: calc(32px + 9cqw);
+    width: 36cqw;
+    height: 36cqw;
+  }
+  .hx-d-drip-box {
+    left: 42.6cqw;
+    top: calc(32px + 27cqw);
+    width: 7.4cqw;
+    height: 23.3cqw;
+  }
+  .hx-d-cn-g {
+    left: 91cqw;
+    top: 32px;
+    font-size: max(22px, 2.8cqw);
+  }
+  .hx-d-cn-gsub {
+    left: 87.5cqw;
+    top: 34px;
+    font-size: max(12px, 1.4cqw);
+    letter-spacing: 0.24em;
+  }
+  .hx-d-tsuba-s {
+    left: 10cqw;
+    top: auto;
+    bottom: calc(94px + 15cqw);
+    width: 36cqw;
+    height: 36cqw;
+  }
+  .hx-d-orbit-s {
+    display: inline;
+  }
+  .hx-d-dust-box {
+    left: 4.5cqw;
+    top: auto;
+    bottom: calc(94px + 15cqw);
+    width: 47.1cqw;
+    height: 51.2cqw;
+  }
+  .hx-d-cn-s {
+    left: 54cqw;
+    top: auto;
+    bottom: calc(94px + 27cqw);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: max(30px, 3.6cqw);
+  }
+  .hx-d-brand {
+    left: 5cqw;
+    top: calc(64px + 13cqw);
+    width: 34cqw;
+  }
+  .hx-d-brand h1 {
+    font-size: max(30px, 3.6cqw);
+  }
+  .hx-d-brand p {
+    font-size: 13px;
+    line-height: 1.7;
+    word-break: keep-all;
+  }
+  .hx-d-entries {
+    margin-top: 24px;
+  }
+  .hx-d-entry {
+    font-size: 14px;
+  }
+  .hx-d-credit {
+    left: 5cqw;
+    right: auto;
+    bottom: 16px;
+    text-align: left;
   }
 }

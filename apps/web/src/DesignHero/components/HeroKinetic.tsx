@@ -13,7 +13,7 @@ import {
   SHINOBU_WINGS_LEFT,
   SHINOBU_WINGS_RIGHT,
 } from '@/Items/tsubaPaths';
-import { CHAR_CUTOUT, CONTACT_MAILTO, DROP, ENTRIES, seeded, useNarrow } from './shared';
+import { CHAR_CUTOUT, CONTACT_MAILTO, DROP, ENTRIES, seeded, useHeroLayout } from './shared';
 
 /* 字的度量：font-size 300、基線 y=228 */
 const FONT_SIZE = 300;
@@ -99,8 +99,9 @@ const GIYU_GRADIENT: [string, string, string] = ['#1d2f57', '#2f6690', '#6aa0d8'
 const SHINOBU_GRADIENT: [string, string, string] = ['#5a49b0', '#a77fd6', '#f0aebf'];
 
 /*
- * 義勇刀鍔左下方的三顆靜止水滴。手機版刀鍔改用 cqw 定大小，水滴照桌機時相對刀鍔的比例換算
- * （刀鍔在 left 46cqw、top 40px+14cqw、邊長 34cqw）
+ * 義勇刀鍔左下方的三顆靜止水滴。手機與平板的刀鍔改用 cqw 定大小，水滴照桌機時相對刀鍔的比例換算
+ * （手機刀鍔在 left 46cqw、top 40px+14cqw、邊長 34cqw；平板在 left 48cqw、top 32px+9cqw、邊長 36cqw，
+ * 平板的水滴稍微往右收，不碰到左邊的入口按鈕）
  */
 const DROPS_WIDE = [
   { left: '63.4cqw', top: '30cqh', s: 1.4, d: 1.25 },
@@ -112,6 +113,12 @@ const DROPS_NARROW = [
   { left: '37.8cqw', top: 'calc(40px + 43cqw)', s: 0.8, d: 1.33 },
   { left: '43.1cqw', top: 'calc(40px + 46cqw)', s: 0.6, d: 1.41 },
 ];
+const DROPS_TABLET = [
+  { left: '43.5cqw', top: 'calc(32px + 33cqw)', s: 1.5, d: 1.25 },
+  { left: '41cqw', top: 'calc(32px + 39.5cqw)', s: 0.95, d: 1.33 },
+  { left: '45.5cqw', top: 'calc(32px + 42.5cqw)', s: 0.75, d: 1.41 },
+];
+const DROPS = { wide: DROPS_WIDE, narrow: DROPS_NARROW, tablet: DROPS_TABLET };
 
 /**
  * 一個大字：每個字母各自一組，底色是角色的漸層，人物圖只透過字母的形狀露出來。
@@ -186,8 +193,7 @@ function KineticWord({ word, image, gradient, delay, className }: WordProps) {
  * 人物圖只從字母裡透出來；六角形（義勇刀鍔外框）、水滴、蝶翼（忍刀鍔）等幾何形在字之間定位。
  */
 function HeroKinetic() {
-  const narrow = useNarrow();
-  const drops = narrow ? DROPS_NARROW : DROPS_WIDE;
+  const drops = DROPS[useHeroLayout()];
 
   return (
     <section className='hx-hero hx-d' aria-label='義忍圖鑑'>
@@ -197,26 +203,26 @@ function HeroKinetic() {
         image={GIYU_IMAGE}
         gradient={GIYU_GRADIENT}
         delay={0.1}
-        className='left-[3cqw] top-[3cqh] w-[57cqw] max-md:left-[4cqw] max-md:top-[20px] max-md:h-[15.6cqw] max-md:w-auto'
+        className='hx-d-w-giyu left-[3cqw] top-[3cqh] w-[57cqw] max-md:left-[4cqw] max-md:top-[20px] max-md:h-[15.6cqw] max-md:w-auto'
       />
       <KineticWord
         word='SHINOBU'
         image={SHINOBU_IMAGE}
         gradient={SHINOBU_GRADIENT}
         delay={0.4}
-        className='right-[3cqw] bottom-[2cqh] w-[63cqw] max-md:right-[4cqw] max-md:bottom-[190px] max-md:h-[15.6cqw] max-md:w-auto'
+        className='hx-d-w-shinobu right-[3cqw] bottom-[2cqh] w-[63cqw] max-md:right-[4cqw] max-md:bottom-[190px] max-md:h-[15.6cqw] max-md:w-auto'
       />
 
       {/* 對角之間的細線與刻度 */}
-      <div className='hx-d-rule left-0 right-0 top-[47cqh] bg-[#5a49b0]/25 max-md:top-[calc(64px+48cqw)]' />
+      <div className='hx-d-rule hx-d-rule-h left-0 right-0 top-[47cqh] bg-[#5a49b0]/25 max-md:top-[calc(64px+48cqw)]' />
       <div
-        className='hx-d-rule left-[62cqw] top-[6cqh] h-[38cqh]! w-px bg-[#5a49b0]/20 max-md:hidden'
+        className='hx-d-rule hx-d-rule-v left-[62cqw] top-[6cqh] h-[38cqh]! w-px bg-[#5a49b0]/20 max-md:hidden'
         style={{ animationDuration: '1.1s', animationDelay: '.2s' }}
       />
 
       {/* 義勇的幾何：六角外框＋水滴 */}
       <svg
-        className='hx-abs left-[66cqw] top-[7cqh] h-[34cqh] w-[34cqh] hx-d-spin max-md:left-[46cqw] max-md:top-[calc(40px+14cqw)] max-md:size-[34cqw]'
+        className='hx-d-tsuba-g hx-abs left-[66cqw] top-[7cqh] h-[34cqh] w-[34cqh] hx-d-spin max-md:left-[46cqw] max-md:top-[calc(40px+14cqw)] max-md:size-[34cqw]'
         viewBox='0 0 24 24'
         style={{ animationDelay: '.7s' }}
         aria-hidden='true'
@@ -254,7 +260,7 @@ function HeroKinetic() {
       </svg>
       {/* 刀鍔下方週期性滴落的水滴與落點漣漪 */}
       <svg
-        className='hx-abs left-[62.2cqw] top-[24cqh] h-[22cqh] w-[4cqw] overflow-visible max-md:left-[39cqw] max-md:top-[calc(40px+31cqw)] max-md:h-[22cqw] max-md:w-[7cqw]'
+        className='hx-d-drip-box hx-abs left-[62.2cqw] top-[24cqh] h-[22cqh] w-[4cqw] overflow-visible max-md:left-[39cqw] max-md:top-[calc(40px+31cqw)] max-md:h-[22cqw] max-md:w-[7cqw]'
         viewBox='0 0 40 120'
         aria-hidden='true'
       >
@@ -284,13 +290,13 @@ function HeroKinetic() {
         </svg>
       ))}
       <p
-        className='hx-d-cn left-[89cqw] top-[9cqh] text-[2.4cqw] tracking-[.16em] text-giyu-ink [writing-mode:vertical-rl] max-md:left-[89cqw] max-md:top-[20px] max-md:text-[18px]'
+        className='hx-d-cn hx-d-cn-g left-[89cqw] top-[9cqh] text-[2.4cqw] tracking-[.16em] text-giyu-ink [writing-mode:vertical-rl] max-md:left-[89cqw] max-md:top-[20px] max-md:text-[18px]'
         style={{ animationDelay: '.9s' }}
       >
         冨岡義勇
       </p>
       <p
-        className='hx-d-cn left-[86.4cqw] top-[10cqh] text-[max(12px,.9cqw)] font-normal tracking-[.3em] text-[#8b3947] [writing-mode:vertical-rl] max-md:left-[83cqw] max-md:top-[22px] max-md:tracking-[.2em]'
+        className='hx-d-cn hx-d-cn-gsub left-[86.4cqw] top-[10cqh] text-[max(12px,.9cqw)] font-normal tracking-[.3em] text-[#8b3947] [writing-mode:vertical-rl] max-md:left-[83cqw] max-md:top-[22px] max-md:tracking-[.2em]'
         style={{ animationDelay: '1s' }}
       >
         水柱｜水之呼吸
@@ -298,7 +304,7 @@ function HeroKinetic() {
 
       {/* 忍的幾何：蝶翼 */}
       <svg
-        className='hx-abs left-[34cqw] top-[49cqh] h-[26cqh] w-[26cqh] hx-d-spin max-md:top-auto max-md:left-[8cqw] max-md:bottom-[calc(190px+17cqw)] max-md:size-[34cqw]'
+        className='hx-d-tsuba-s hx-abs left-[34cqw] top-[49cqh] h-[26cqh] w-[26cqh] hx-d-spin max-md:top-auto max-md:left-[8cqw] max-md:bottom-[calc(190px+17cqw)] max-md:size-[34cqw]'
         viewBox='0 0 24 24'
         style={{ animationDelay: '.95s' }}
         aria-hidden='true'
@@ -360,9 +366,9 @@ function HeroKinetic() {
             strokeWidth='.08'
           />
         </g>
-        {/* 手機版兩個刀鍔一樣大，忍這側也加上和義勇同款的外圈，兩邊份量才對等；桌機維持原本的配置 */}
+        {/* 手機與平板兩個刀鍔一樣大，忍這側也加上和義勇同款的外圈，兩邊份量才對等；桌機維持原本的配置 */}
         <circle
-          className='hx-d-orbit md:hidden'
+          className='hx-d-orbit hx-d-orbit-s md:hidden'
           cx='12'
           cy='12'
           r='11.4'
@@ -374,7 +380,7 @@ function HeroKinetic() {
       </svg>
       {/* 蝶翼周圍持續往上飄散的鱗粉，和義勇那側往下落的水滴對稱 */}
       <svg
-        className='hx-abs left-[calc(34cqw-4cqh)] top-[38cqh] h-[37cqh] w-[34cqh] overflow-visible max-md:top-auto max-md:left-[2.8cqw] max-md:bottom-[calc(190px+17cqw)] max-md:h-[48.4cqw] max-md:w-[44.5cqw]'
+        className='hx-d-dust-box hx-abs left-[calc(34cqw-4cqh)] top-[38cqh] h-[37cqh] w-[34cqh] overflow-visible max-md:top-auto max-md:left-[2.8cqw] max-md:bottom-[calc(190px+17cqw)] max-md:h-[48.4cqw] max-md:w-[44.5cqw]'
         viewBox='0 0 34 37'
         aria-hidden='true'
       >
@@ -391,7 +397,7 @@ function HeroKinetic() {
         ))}
       </svg>
       <p
-        className='hx-d-cn left-[48cqw] top-[56cqh] flex items-baseline gap-4 text-[2.4cqw] tracking-[.16em] text-shinobu-ink max-md:top-auto max-md:left-[50cqw] max-md:bottom-[calc(190px+28cqw)] max-md:flex-col max-md:items-start max-md:gap-1 max-md:text-[26px]'
+        className='hx-d-cn hx-d-cn-s left-[48cqw] top-[56cqh] flex items-baseline gap-4 text-[2.4cqw] tracking-[.16em] text-shinobu-ink max-md:top-auto max-md:left-[50cqw] max-md:bottom-[calc(190px+28cqw)] max-md:flex-col max-md:items-start max-md:gap-1 max-md:text-[26px]'
         style={{ animationDelay: '1.2s' }}
       >
         胡蝶忍

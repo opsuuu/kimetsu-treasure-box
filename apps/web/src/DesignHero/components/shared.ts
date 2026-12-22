@@ -42,17 +42,25 @@ export function seeded(seed: number) {
 export const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /*
- * 手機版斷點，和 heroExplore.css 的 @media (max-width: 767px) 一致。
- * 散落元素（花瓣、水滴、交錯線）的座標是亂數或算出來的，寫不成固定 class，所以由 JS 依斷點選一組資料。
+ * 版型斷點，要和 heroExplore.css 的兩個 media query 字串完全一致：
+ * 手機 (max-width: 767px)；平板直拿 (min-width: 768px) and (orientation: portrait)，寬度不設上限，
+ * 所以 1024×1366 的 iPad Pro 直拿也算平板，橫拿平板維持桌機版。
+ * 散落元素（花瓣、水滴、交錯線）的座標是亂數或算出來的，寫不成固定 class，所以由 JS 依版型選一組資料。
  */
 const NARROW_QUERY = '(max-width: 767px)';
-const subscribeNarrow = (onChange: () => void) => {
-  const mq = window.matchMedia(NARROW_QUERY);
-  mq.addEventListener('change', onChange);
-  return () => mq.removeEventListener('change', onChange);
+const TABLET_QUERY = '(min-width: 768px) and (orientation: portrait)';
+export type HeroLayout = 'narrow' | 'tablet' | 'wide';
+const subscribeLayout = (onChange: () => void) => {
+  const mqs = [NARROW_QUERY, TABLET_QUERY].map((q) => window.matchMedia(q));
+  mqs.forEach((mq) => mq.addEventListener('change', onChange));
+  return () => mqs.forEach((mq) => mq.removeEventListener('change', onChange));
 };
-export const useNarrow = () =>
-  useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW_QUERY).matches);
+const currentLayout = (): HeroLayout => {
+  if (window.matchMedia(NARROW_QUERY).matches) return 'narrow';
+  if (window.matchMedia(TABLET_QUERY).matches) return 'tablet';
+  return 'wide';
+};
+export const useHeroLayout = () => useSyncExternalStore(subscribeLayout, currentLayout);
 
 /**
  * 用 Web Animations API 讓每個子元素從各自的位移飛回原位。

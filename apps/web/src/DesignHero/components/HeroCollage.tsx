@@ -11,7 +11,7 @@ import {
   scalePath,
   seeded,
   useFlyIn,
-  useNarrow,
+  useHeroLayout,
 } from './shared';
 
 /*
@@ -83,8 +83,10 @@ function makeFalling(corner: Range, mid: Range) {
  * 在 meet 交會，交會點蓋上共同刀鍔。桌機的水線橫穿義勇腰帶的高度（約 y 56），紫線離開刀鍔後往正下方走，
  * 兩條線都從公仔上方或旁邊經過。線條和刀鍔都疊在照片上面，所以要繞開照片裡的臉，
  * 包括大立牌和前面的 Q 版公仔：桌機公仔在 (30.5, 73.6)、(63.7, 83.4)，
- * 手機在 (49.4, 38.9)、(83.1, 69.8)（以 390 寬量）。手機版義勇公仔剛好坐在兩個形狀交疊處，
- * 所以 meet 移到它左下方、落在忍形狀的左緣上。換照片或改 object-position 後要重新檢查。
+ * 手機在 (49.4, 38.9)、(83.1, 69.8)（以 390 寬量），平板在 (39, 48)、(82, 75)（以 768×1024 量）。
+ * 手機版義勇公仔剛好坐在兩個形狀交疊處，所以 meet 移到它左下方、落在忍形狀的左緣上。
+ * 平板的忍大立牌臉約在 (66, 44)，meet 放在交疊處下緣，兩條線都從臉的下方經過。
+ * 換照片或改 object-position 後要重新檢查。
  */
 const LAYOUT = {
   wide: {
@@ -132,6 +134,28 @@ const LAYOUT = {
       { left: 2.5, top: 60, size: 11 },
     ],
   },
+  tablet: {
+    vb: [768, 952],
+    dash: 'M0 22 L40 32',
+    water: 'M0 70 C8 64 16 62 26 62 S40 60.5 47 59 S62 66 76 64 S94 62 100 64',
+    wing: 'M100 30 C94 44 86 52 76 56 S56 57 47 59 S40 80 38 100',
+    petals: makePetals(
+      [
+        { x0: 24, x1: 36, y0: 10, y1: 22 },
+        { x0: 59, x1: 73, y0: 38, y1: 50 },
+        { x0: 33, x1: 45, y0: 43, y1: 53 },
+        { x0: 76, x1: 89, y0: 70, y1: 81 },
+      ],
+      { x: [56, 96], y: [30, 80] },
+      { x: [2, 40], y: [8, 60] },
+    ),
+    falling: makeFalling({ x: [1, 14], y: [8, 26] }, { x: [60, 74], y: [4, 14] }),
+    drops: [
+      { left: 3, top: 60, size: 15 },
+      { left: 6, top: 64.5, size: 10 },
+      { left: 2.2, top: 67.5, size: 12 },
+    ],
+  },
 };
 /*
  * 紫藤只在兩處局部點綴，都在裁切形狀後面：左上角一叢（靠邊最長、往內變短），
@@ -162,7 +186,7 @@ function HeroCollage() {
     delay: petalDelay,
     duration: 1600,
   });
-  const layout = useNarrow() ? LAYOUT.narrow : LAYOUT.wide;
+  const layout = LAYOUT[useHeroLayout()];
   const [vbW, vbH] = layout.vb;
 
   return (
@@ -202,7 +226,7 @@ function HeroCollage() {
       />
 
       {/* 拼貼用的色紙條 */}
-      <div className='hx-b-strip is-giyu left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-[8deg] bg-[#8b3947]/85 max-md:left-0 max-md:top-[51cqh] max-md:h-[3.6cqh] max-md:w-[26cqw]' />
+      <div className='hx-b-strip is-giyu hx-b-strip-g left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-8 bg-[#8b3947]/85 max-md:left-0 max-md:top-[51cqh] max-md:h-[3.6cqh] max-md:w-[26cqw]' />
 
       {/* 義勇的斜直虛線：放在裁切形狀後面，只從形狀外露出來，不壓到人物 */}
       <svg
@@ -263,7 +287,7 @@ function HeroCollage() {
       </svg>
       <BothTsuba
         size={44}
-        className='hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.5s_cubic-bezier(.22,1,.36,1)_1.3s_both] max-md:left-[calc(40cqw-22px)] max-md:top-[calc(47cqh-22px)]'
+        className='hx-b-both hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.5s_cubic-bezier(.22,1,.36,1)_1.3s_both] max-md:left-[calc(40cqw-22px)] max-md:top-[calc(47cqh-22px)]'
       />
 
       {/* 水滴（義勇）與花瓣（忍） */}
@@ -317,18 +341,18 @@ function HeroCollage() {
       </div>
 
       {/* 忍的羽織色紙條：墊在名牌膠帶底下、疊在忍的形狀上，避開上方的紫藤 */}
-      <div className='hx-b-strip is-shinobu left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-[3deg] bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80 max-md:left-[52cqw] max-md:top-[79.5cqh] max-md:h-[2.4cqh] max-md:w-[40cqw]' />
+      <div className='hx-b-strip is-shinobu hx-b-strip-s left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-3 bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80 max-md:left-[52cqw] max-md:top-[79.5cqh] max-md:h-[2.4cqh] max-md:w-[40cqw]' />
 
       {/* 名牌膠帶 */}
       <div
-        className='hx-b-tape left-[3.4cqw] top-[33cqh] -rotate-[5deg] text-giyu-ink max-md:left-[1.5cqw] max-md:top-[36cqh]'
+        className='hx-b-tape hx-b-tape-g left-[3.4cqw] top-[33cqh] -rotate-5 text-giyu-ink max-md:left-[1.5cqw] max-md:top-[36cqh]'
         style={{ animationDelay: '.95s' }}
       >
         <strong>冨岡義勇</strong>
         <span className='text-[#8b3947]'>水柱｜水之呼吸</span>
       </div>
       <div
-        className='hx-b-tape left-[63cqw] top-[20.5cqh] rotate-[4deg] text-shinobu-ink max-md:left-[56cqw] max-md:top-[74cqh]'
+        className='hx-b-tape hx-b-tape-s left-[63cqw] top-[20.5cqh] rotate-4 text-shinobu-ink max-md:left-[56cqw] max-md:top-[74cqh]'
         style={{ animationDelay: '1.1s' }}
       >
         <strong>胡蝶忍</strong>
@@ -337,13 +361,13 @@ function HeroCollage() {
 
       {/* 蝴蝶：一隻停在義勇形狀的斜切邊上 */}
       <div
-        className='hx-abs left-[36cqw] top-[5.6cqh] hx-fly-r max-md:left-[53cqw] max-md:top-[1cqh]'
+        className='hx-b-fly-1 hx-abs left-[36cqw] top-[5.6cqh] hx-fly-r max-md:left-[53cqw] max-md:top-[1cqh]'
         style={{ animationDelay: '1s' }}
       >
         <Butterfly size={42} colors={['#c9b3ec', '#f2b7c6']} flaps={6} delay={1.3} restAt={3.2} />
       </div>
       <div
-        className='hx-abs left-[73cqw] top-[42cqh] hx-fly-r max-md:left-[87cqw] max-md:top-[52cqh]'
+        className='hx-b-fly-2 hx-abs left-[73cqw] top-[42cqh] hx-fly-r max-md:left-[87cqw] max-md:top-[52cqh]'
         style={{ animationDelay: '1.3s' }}
       >
         <Butterfly
