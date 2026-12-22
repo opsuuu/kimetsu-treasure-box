@@ -7,7 +7,6 @@ import shinobuPhoto from '@/assets/hero/shinobu-stand-photo.webp';
 
 /*
  * 首頁 Hero（ClassicHero、GlassHero）共用的資料、亂數與動畫 hook（元件放在 components/hero/motifs.tsx）。
- * /design/hero 探索頁的 A、C 方案也沿用這裡的資料。
  */
 
 /*

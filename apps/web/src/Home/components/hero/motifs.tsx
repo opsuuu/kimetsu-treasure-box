@@ -16,7 +16,7 @@ import {
 } from '@/Items/tsubaPaths';
 
 /*
- * 首頁 Hero 的素材與母題（青海波、紫藤、蝴蝶、刀鍔）。/design/hero 探索頁的 A、C 方案也沿用這裡的元件。
+ * 首頁 Hero 的素材與母題（青海波、紫藤、蝴蝶、刀鍔）。
  * 蝴蝶拍翅（hero-flap）與紫藤擺動（hero-wis-sway）的樣式寫在 classicHero.css。
  */
 
