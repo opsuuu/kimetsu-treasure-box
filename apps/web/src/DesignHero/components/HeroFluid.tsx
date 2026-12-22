@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
-import { Butterfly } from './motifs';
-import { DROP, ENTRIES, seeded, useFlyIn } from './shared';
+import { Butterfly } from '@/Home/components/hero/motifs';
+import { DROP, ENTRIES, seeded, useFlyIn } from '@/Home/heroShared';
 
 /* 畫布座標 1280×728，以 slice 方式填滿 Hero；P 是兩股流體交會的點 */
 const P = { x: 800, y: 372 };

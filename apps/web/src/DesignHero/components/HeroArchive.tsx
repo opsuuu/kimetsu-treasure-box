@@ -1,8 +1,15 @@
 import { memo } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
-import { BothTsuba, Butterfly, GiyuTsuba, Seigaiha, ShinobuTsuba, Wisteria } from './motifs';
-import { CHAR_PHOTO, ENTRIES, scalePath } from './shared';
+import {
+  BothTsuba,
+  Butterfly,
+  GiyuTsuba,
+  Seigaiha,
+  ShinobuTsuba,
+  Wisteria,
+} from '@/Home/components/hero/motifs';
+import { CHAR_PHOTO, ENTRIES, scalePath } from '@/Home/heroShared';
 
 /* 紫藤避開忍的臉和直排名字：x 是紫藤區塊內的 0～1 位置 */
 const wisteriaLength = (x: number) =>

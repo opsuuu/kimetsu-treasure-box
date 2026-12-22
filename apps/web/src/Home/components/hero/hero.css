@@ -1,0 +1,51 @@
+/*
+ * 首頁 Hero（ClassicHero、GlassHero）共用的樣式：容器、減少動態、兩邊都用到的 keyframes。
+ * 絕對定位大多用 cqw／cqh（以 Hero 本身為容器），讓 1280 以外的寬度也維持同樣的構圖比例。
+ * 進場動畫都用 animation-fill-mode: both，結束後停在完整的靜態畫面；開「減少動態」時直接顯示結束畫面。
+ * 這幾個 CSS 檔都是一般 import、沒有包在 @layer 裡，所以平板、4:3 的覆寫能蓋過元素上的 Tailwind class
+ * （Tailwind 在 @layer utilities），不要改成 @import 進 layer。
+ */
+
+.hero-root {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  height: max(640px, calc(100svh - 72px));
+  container-type: size;
+}
+@media (max-width: 767px) {
+  .hero-root {
+    height: max(620px, calc(100svh - 60px));
+  }
+}
+.hero-abs {
+  position: absolute;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-root *,
+  .hero-root *::before,
+  .hero-root *::after {
+    animation: none !important;
+  }
+}
+
+/* ---------- 共用 keyframes ---------- */
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(5cqh);
+  }
+}
+@keyframes hero-sink {
+  from {
+    opacity: 0;
+    transform: translateY(-3cqh);
+  }
+}

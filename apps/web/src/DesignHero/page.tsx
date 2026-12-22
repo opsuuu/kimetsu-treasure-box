@@ -2,11 +2,11 @@ import { useLayoutEffect, useState, type ComponentType } from 'react';
 import { useSearchParams } from 'react-router';
 import { RotateCcw } from 'lucide-react';
 import { Header } from '@/components';
+import ClassicHero from '@/Home/components/hero/ClassicHero';
+import GlassHero from '@/Home/components/hero/GlassHero';
 import type { Theme } from '@/constants/theme';
 import HeroArchive from './components/HeroArchive';
-import HeroCollage from './components/HeroCollage';
 import HeroFluid from './components/HeroFluid';
-import HeroKinetic from './components/HeroKinetic';
 import './components/heroExplore.css';
 
 type Variant = {
@@ -30,7 +30,7 @@ const VARIANTS: Variant[] = [
     name: 'Organic Collage',
     theme: 'classic',
     idea: '斜切水形與蝶翼形的拼貼：兩條線穿過兩人，在交疊處交會',
-    Hero: HeroCollage,
+    Hero: ClassicHero,
   },
   {
     id: 'c',
@@ -44,7 +44,7 @@ const VARIANTS: Variant[] = [
     name: 'Kinetic Typography',
     theme: 'glass',
     idea: 'GIYU／SHINOBU 大字由粒子聚合，人物只從字母裡透出',
-    Hero: HeroKinetic,
+    Hero: GlassHero,
   },
 ];
 

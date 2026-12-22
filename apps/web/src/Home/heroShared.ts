@@ -6,7 +6,8 @@ import shinobuCutout from '@/assets/hero/shinobu-stand-cutout.webp';
 import shinobuPhoto from '@/assets/hero/shinobu-stand-photo.webp';
 
 /*
- * 四個 Hero 探索方案共用的資料、亂數與動畫 hook（元件放在 motifs.tsx）。
+ * 首頁 Hero（ClassicHero、GlassHero）共用的資料、亂數與動畫 hook（元件放在 components/hero/motifs.tsx）。
+ * /design/hero 探索頁的 A、C 方案也沿用這裡的資料。
  */
 
 /*
@@ -42,7 +43,7 @@ export function seeded(seed: number) {
 export const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /*
- * 版型斷點，要和 heroExplore.css 的兩個 media query 字串完全一致：
+ * 版型斷點，要和 components/hero/ 裡 CSS 的 media query 字串完全一致：
  * 手機 (max-width: 767px)；平板直拿 (min-width: 768px) and (orientation: portrait)，寬度不設上限，
  * 所以 1024×1366 的 iPad Pro 直拿也算平板，橫拿平板維持桌機版。
  * 散落元素（花瓣、水滴、交錯線）的座標是亂數或算出來的，寫不成固定 class，所以由 JS 依版型選一組資料。

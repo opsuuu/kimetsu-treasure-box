@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { seeded } from './shared';
+import { seeded } from '../../heroShared';
 import {
   BOTH_RING,
   BOTH_TEAR,
@@ -16,7 +16,8 @@ import {
 } from '@/Items/tsubaPaths';
 
 /*
- * 四個 Hero 探索方案共用的素材與母題。只給 /design/hero 探索頁用，不是正式元件。
+ * 首頁 Hero 的素材與母題（青海波、紫藤、蝴蝶、刀鍔）。/design/hero 探索頁的 A、C 方案也沿用這裡的元件。
+ * 蝴蝶拍翅（hero-flap）與紫藤擺動（hero-wis-sway）的樣式寫在 classicHero.css。
  */
 
 /* ---------- 青海波 ---------- */
@@ -136,7 +137,7 @@ export function Wisteria({
         <g
           key={i}
           opacity={rc.op}
-          className={sway ? 'hx-wis-sway' : undefined}
+          className={sway ? 'hero-wis-sway' : undefined}
           style={
             sway
               ? { animationDuration: `${rc.dur}s`, animationDelay: `${-rc.phase * rc.dur}s` }
@@ -188,7 +189,7 @@ export function Butterfly({
     restAt === undefined
       ? { animationIterationCount: flaps, animationDelay: `${delay}s` }
       : {
-          animation: `hx-flap-k .34s ease-in-out ${delay}s ${flaps}, hx-flap-rest ${restPeriod}s ease-in-out ${restAt}s infinite`,
+          animation: `hero-flap-k .34s ease-in-out ${delay}s ${flaps}, hero-flap-rest ${restPeriod}s ease-in-out ${restAt}s infinite`,
         };
   return (
     <svg
@@ -206,7 +207,7 @@ export function Butterfly({
       </defs>
       {[1, -1].map((side) => (
         <g key={side} transform={`scale(${side} 1)`}>
-          <g className='hx-flap' style={flapStyle}>
+          <g className='hero-flap' style={flapStyle}>
             <path d={BF_UPPER} fill={`url(#${uid}g)`} opacity='.92' />
             <path d={BF_LOWER} fill={`url(#${uid}g)`} opacity='.8' />
             <path

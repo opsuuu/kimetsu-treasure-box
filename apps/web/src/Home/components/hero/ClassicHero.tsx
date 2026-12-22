@@ -12,7 +12,9 @@ import {
   seeded,
   useFlyIn,
   useHeroLayout,
-} from './shared';
+} from '../../heroShared';
+import './hero.css';
+import './classicHero.css';
 
 /*
  * 兩個裁切形狀（objectBoundingBox 座標）：
@@ -72,7 +74,7 @@ function makeFalling(corner: Range, mid: Range) {
       size: 7 + fall() * 5,
       duration: 9 + fall() * 7,
       delay: 1.5 + fall() * 9,
-      drift: i % 4 < 2 ? 'hx-fall-r' : 'hx-fall-l',
+      drift: i % 4 < 2 ? 'hero-fall-r' : 'hero-fall-l',
       color: ['#cdb8f0', '#b9a2e6', '#e3d6f8', '#a58fe6'][i % 4],
     };
   });
@@ -178,10 +180,10 @@ const TAGS = [
  * 水線（義勇）和紫色曲線（忍）從兩端穿過各自的形狀，在兩個形狀交疊處交會，交會點蓋上共同刀鍔。
  *
  * 進場的動勢是「把剪好的紙片放到桌上」：照片、色紙條、名牌都用小位移＋小旋轉落定，
- * 每個動作在上一個做到三、四成時就開始，約 2 秒內全部放定（時間點寫在 heroExplore.css 的 B 區段開頭）。
+ * 每個動作在上一個做到三、四成時就開始，約 2 秒內全部放定（時間點寫在 classicHero.css 開頭）。
  */
-function HeroCollage() {
-  const petalsRef = useFlyIn<HTMLDivElement>('.hx-b-petal', {
+function ClassicHero() {
+  const petalsRef = useFlyIn<HTMLDivElement>('.hero-b-petal', {
     from: petalFrom,
     delay: petalDelay,
     duration: 1600,
@@ -190,22 +192,22 @@ function HeroCollage() {
   const [vbW, vbH] = layout.vb;
 
   return (
-    <section className='hx-hero hx-b' aria-label='義忍圖鑑'>
+    <section className='hero-root hero-b' aria-label='義忍圖鑑'>
       <svg width='0' height='0' className='absolute' aria-hidden='true'>
         <defs>
-          <clipPath id='hx-b-clip-g' clipPathUnits='objectBoundingBox'>
+          <clipPath id='hero-b-clip-g' clipPathUnits='objectBoundingBox'>
             <path d={CLIP_GIYU} />
           </clipPath>
-          <clipPath id='hx-b-clip-s' clipPathUnits='objectBoundingBox'>
+          <clipPath id='hero-b-clip-s' clipPathUnits='objectBoundingBox'>
             <path d={CLIP_SHINOBU} />
           </clipPath>
         </defs>
       </svg>
 
-      {/* 背景：青海波＋局部點綴、持續擺動的紫藤（沿用 Living Archive 的背景母題） */}
-      <Seigaiha id='hx-b-sg' color='rgba(90,140,180,.16)' />
+      {/* 背景：青海波＋局部點綴、持續擺動的紫藤 */}
+      <Seigaiha id='hero-b-sg' color='rgba(90,140,180,.16)' />
       <Wisteria
-        className='hx-b-wis hx-b-wis-corner'
+        className='hero-b-wis hero-b-wis-corner'
         width={260}
         height={330}
         count={13}
@@ -215,7 +217,7 @@ function HeroCollage() {
         sway
       />
       <Wisteria
-        className='hx-b-wis hx-b-wis-mid'
+        className='hero-b-wis hero-b-wis-mid'
         width={260}
         height={190}
         count={11}
@@ -226,17 +228,17 @@ function HeroCollage() {
       />
 
       {/* 拼貼用的色紙條 */}
-      <div className='hx-b-strip is-giyu hx-b-strip-g left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-8 bg-[#8b3947]/85 max-md:left-0 max-md:top-[51cqh] max-md:h-[3.6cqh] max-md:w-[26cqw]' />
+      <div className='hero-b-strip is-giyu hero-b-strip-g left-[4cqw] top-[63cqh] h-[7cqh] w-[30cqw] -rotate-8 bg-[#8b3947]/85 max-md:left-0 max-md:top-[51cqh] max-md:h-[3.6cqh] max-md:w-[26cqw]' />
 
       {/* 義勇的斜直虛線：放在裁切形狀後面，只從形狀外露出來，不壓到人物 */}
       <svg
-        className='hx-abs inset-0 size-full'
+        className='hero-abs inset-0 size-full'
         viewBox={`0 0 ${vbW} ${vbH}`}
         preserveAspectRatio='none'
         aria-hidden='true'
       >
         <path
-          className='[animation:hx-fade_.8s_ease_.5s_both]'
+          className='[animation:hero-fade_.8s_ease_.5s_both]'
           d={scalePath(layout.dash, vbW, vbH)}
           fill='none'
           stroke='#8b3947'
@@ -247,27 +249,27 @@ function HeroCollage() {
       </svg>
 
       {/* 義勇 */}
-      <div className='hx-b-shape-wrap hx-b-g'>
-        <div className='hx-b-shape'>
+      <div className='hero-b-shape-wrap hero-b-g'>
+        <div className='hero-b-shape'>
           <img src={CHAR_PHOTO.giyu} alt='冨岡義勇的壓克力立牌（站長收藏實拍）' />
         </div>
       </div>
       {/* 忍 */}
-      <div className='hx-b-shape-wrap hx-b-s'>
-        <div className='hx-b-shape'>
+      <div className='hero-b-shape-wrap hero-b-s'>
+        <div className='hero-b-shape'>
           <img src={CHAR_PHOTO.shinobu} alt='胡蝶忍的壓克力立牌（站長收藏實拍）' />
         </div>
       </div>
 
       {/* 交錯的線：水線從左下穿過義勇，紫線從右上穿過忍，在交疊處交會 */}
       <svg
-        className='hx-abs inset-0 size-full'
+        className='hero-abs inset-0 size-full'
         viewBox={`0 0 ${vbW} ${vbH}`}
         preserveAspectRatio='none'
         aria-hidden='true'
       >
         <path
-          className='hx-draw'
+          className='hero-draw'
           pathLength={1}
           d={scalePath(layout.water, vbW, vbH)}
           fill='none'
@@ -276,7 +278,7 @@ function HeroCollage() {
           style={{ animationDelay: '.75s' }}
         />
         <path
-          className='hx-draw'
+          className='hero-draw'
           pathLength={1}
           d={scalePath(layout.wing, vbW, vbH)}
           fill='none'
@@ -287,14 +289,14 @@ function HeroCollage() {
       </svg>
       <BothTsuba
         size={44}
-        className='hx-b-both hx-abs left-[39.7cqw] top-[56.4cqh] [animation:hx-stamp_.5s_cubic-bezier(.22,1,.36,1)_1.3s_both] max-md:left-[calc(40cqw-22px)] max-md:top-[calc(47cqh-22px)]'
+        className='hero-b-both hero-abs left-[39.7cqw] top-[56.4cqh] [animation:hero-stamp_.5s_cubic-bezier(.22,1,.36,1)_1.3s_both] max-md:left-[calc(40cqw-22px)] max-md:top-[calc(47cqh-22px)]'
       />
 
       {/* 水滴（義勇）與花瓣（忍） */}
       {layout.drops.map((d, i) => (
         <svg
           key={i}
-          className='hx-abs [animation:hx-sink_.8s_cubic-bezier(.22,1,.36,1)_both]'
+          className='hero-abs [animation:hero-sink_.8s_cubic-bezier(.22,1,.36,1)_both]'
           style={{ left: `${d.left}cqw`, top: `${d.top}cqh`, animationDelay: `${1 + i * 0.06}s` }}
           width={d.size}
           height={d.size * 1.4}
@@ -308,7 +310,7 @@ function HeroCollage() {
         {layout.petals.map((p, i) => (
           <svg
             key={i}
-            className='hx-b-petal hx-abs'
+            className='hero-b-petal hero-abs'
             style={{ left: `${p.left}cqw`, top: `${p.top}cqh`, rotate: `${p.rot}deg` }}
             width={p.size}
             height={p.size}
@@ -324,7 +326,7 @@ function HeroCollage() {
         {layout.falling.map((p, i) => (
           <svg
             key={i}
-            className={`hx-fall ${p.drift}`}
+            className={`hero-fall ${p.drift}`}
             style={{
               left: `${p.left}cqw`,
               top: `${p.top}cqh`,
@@ -341,18 +343,18 @@ function HeroCollage() {
       </div>
 
       {/* 忍的羽織色紙條：墊在名牌膠帶底下、疊在忍的形狀上，避開上方的紫藤 */}
-      <div className='hx-b-strip is-shinobu hx-b-strip-s left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-3 bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80 max-md:left-[52cqw] max-md:top-[79.5cqh] max-md:h-[2.4cqh] max-md:w-[40cqw]' />
+      <div className='hero-b-strip is-shinobu hero-b-strip-s left-[61cqw] top-[29cqh] h-[3.4cqh] w-[18cqw] -rotate-3 bg-[linear-gradient(90deg,#f2b7c6,#c9b3ec_55%,#b7e2d2)] opacity-80 max-md:left-[52cqw] max-md:top-[79.5cqh] max-md:h-[2.4cqh] max-md:w-[40cqw]' />
 
       {/* 名牌膠帶 */}
       <div
-        className='hx-b-tape hx-b-tape-g left-[3.4cqw] top-[33cqh] -rotate-5 text-giyu-ink max-md:left-[1.5cqw] max-md:top-[36cqh]'
+        className='hero-b-tape hero-b-tape-g left-[3.4cqw] top-[33cqh] -rotate-5 text-giyu-ink max-md:left-[1.5cqw] max-md:top-[36cqh]'
         style={{ animationDelay: '.95s' }}
       >
         <strong>冨岡義勇</strong>
         <span className='text-[#8b3947]'>水柱｜水之呼吸</span>
       </div>
       <div
-        className='hx-b-tape hx-b-tape-s left-[63cqw] top-[20.5cqh] rotate-4 text-shinobu-ink max-md:left-[56cqw] max-md:top-[74cqh]'
+        className='hero-b-tape hero-b-tape-s left-[63cqw] top-[20.5cqh] rotate-4 text-shinobu-ink max-md:left-[56cqw] max-md:top-[74cqh]'
         style={{ animationDelay: '1.1s' }}
       >
         <strong>胡蝶忍</strong>
@@ -361,13 +363,13 @@ function HeroCollage() {
 
       {/* 蝴蝶：一隻停在義勇形狀的斜切邊上 */}
       <div
-        className='hx-b-fly-1 hx-abs left-[36cqw] top-[5.6cqh] hx-fly-r max-md:left-[53cqw] max-md:top-[1cqh]'
+        className='hero-b-fly-1 hero-abs left-[36cqw] top-[5.6cqh] hero-fly-r max-md:left-[53cqw] max-md:top-[1cqh]'
         style={{ animationDelay: '1s' }}
       >
         <Butterfly size={42} colors={['#c9b3ec', '#f2b7c6']} flaps={6} delay={1.3} restAt={3.2} />
       </div>
       <div
-        className='hx-b-fly-2 hx-abs left-[73cqw] top-[42cqh] hx-fly-r max-md:left-[87cqw] max-md:top-[52cqh]'
+        className='hero-b-fly-2 hero-abs left-[73cqw] top-[42cqh] hero-fly-r max-md:left-[87cqw] max-md:top-[52cqh]'
         style={{ animationDelay: '1.3s' }}
       >
         <Butterfly
@@ -384,7 +386,7 @@ function HeroCollage() {
        * 照片是自己拍的周邊，但上面的角色圖仍是官方繪製。只寫版權表記會讓人誤以為這是官方網站，
        * 所以要明講本站非官方、照片來源與角色版權歸屬，並留下侵權撤除的管道
        */}
-      <p className='hx-b-credit'>
+      <p className='hero-b-credit'>
         本站為非官方粉絲網站，圖片為站長自行拍攝的收藏周邊
         <br />
         角色版權 ©吾峠呼世晴／集英社・アニプレックス・ufotable
@@ -395,22 +397,22 @@ function HeroCollage() {
       </p>
 
       {/* 標題與入口 */}
-      <h1 className='hx-b-title'>義忍圖鑑</h1>
-      <p className='hx-b-sub'>冨岡義勇 × 胡蝶忍　周邊收藏典藏</p>
-      <nav className='hx-b-tags' aria-label='收藏圖鑑入口'>
+      <h1 className='hero-b-title'>義忍圖鑑</h1>
+      <p className='hero-b-sub'>冨岡義勇 × 胡蝶忍　周邊收藏典藏</p>
+      <nav className='hero-b-tags' aria-label='收藏圖鑑入口'>
         {TAGS.map((t, i) => (
           <Link
             key={t.to}
             to={t.to}
-            className='hx-b-tag'
+            className='hero-b-tag'
             style={{ rotate: `${t.rot}deg`, animationDelay: `${1.1 + i * 0.08}s` }}
           >
             {t.mark}
             {t.label}
-            <ArrowRight className='hx-arrow' size={14} strokeWidth={1.4} aria-hidden='true' />
+            <ArrowRight className='hero-arrow' size={14} strokeWidth={1.4} aria-hidden='true' />
           </Link>
         ))}
-        <Link to={ENTRIES.all.to} className='hx-b-cta'>
+        <Link to={ENTRIES.all.to} className='hero-b-cta'>
           {ENTRIES.all.label}
           <ArrowRight size={14} strokeWidth={1.4} aria-hidden='true' />
         </Link>
@@ -419,4 +421,4 @@ function HeroCollage() {
   );
 }
 
-export default memo(HeroCollage);
+export default memo(ClassicHero);
