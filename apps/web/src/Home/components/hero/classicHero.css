@@ -56,9 +56,10 @@
   animation: hero-flap-k 0.34s ease-in-out 0s 4;
 }
 
+/* 線條在照片放定時（inline animation-delay）開始描 */
 .hero-draw {
   stroke-dasharray: 1;
-  animation: hero-draw 2.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+  animation: hero-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* 進場的蝴蝶：從畫面外繞一段弧線飛到定點 */
@@ -77,8 +78,9 @@
     transform: translate(4cqw, 6cqh) rotate(10deg);
   }
 }
+/* 2 秒飛完，和其他進場元素一起在 3 秒內停好 */
 .hero-fly-r {
-  animation: hero-fly-from-right 2.6s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  animation: hero-fly-from-right 2s cubic-bezier(0.3, 0.6, 0.3, 1) both;
 }
 
 .hero-b a:focus-visible {
@@ -284,15 +286,6 @@
 .hero-b-strip.is-shinobu {
   --hero-strip-from: 3cqw;
   animation-delay: 0.75s;
-}
-/* 線條在照片放定時開始描 */
-.hero-b .hero-draw {
-  animation-duration: 1.1s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-/* 進場蝴蝶飛短一點，和其他元素一起在 3 秒內停好 */
-.hero-b .hero-fly-r {
-  animation-duration: 2s;
 }
 .hero-b-tape {
   position: absolute;
