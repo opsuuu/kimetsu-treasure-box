@@ -1,6 +1,8 @@
 /*
  * D. Kinetic Typography（glass 主題的首頁 Hero）。共用的容器與 keyframes 在 hero.css。
  * 桌機以 1280 細修；4:3 橫向、手機與平板直拿的覆寫寫在檔案尾端。
+ * :hover 都包在 @media (hover: hover)：iOS Safari 觸控後 :hover 會一直套著，要點別處才取消；
+ * 和 Tailwind v4 的 hover: variant 做法一致。
  */
 
 .hero-d :is(a):focus-visible {
@@ -112,9 +114,11 @@
   letter-spacing: 0.18em;
   width: 5.6em;
 }
-.hero-d-entry:hover {
-  background: rgb(255 255 255 / 0.85);
-  translate: 4px 0;
+@media (hover: hover) {
+  .hero-d-entry:hover {
+    background: rgb(255 255 255 / 0.85);
+    translate: 4px 0;
+  }
 }
 .hero-d-entry .hero-arrow {
   margin-left: auto;
@@ -124,8 +128,10 @@
   border-color: #1d1b3a;
   color: #fff;
 }
-.hero-d-entry.is-primary:hover {
-  background: #36335e;
+@media (hover: hover) {
+  .hero-d-entry.is-primary:hover {
+    background: #36335e;
+  }
 }
 .hero-d-cn {
   position: absolute;
@@ -243,8 +249,10 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.hero-d-credit a:hover {
-  color: #5a49b0;
+@media (hover: hover) {
+  .hero-d-credit a:hover {
+    color: #5a49b0;
+  }
 }
 /* 忍的鱗粉：往上飄並淡出，單數顆往左偏、雙數顆往右偏 */
 @keyframes hero-d-dust {

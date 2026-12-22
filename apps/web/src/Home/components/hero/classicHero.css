@@ -1,6 +1,8 @@
 /*
  * B. Organic Collage（classic 主題的首頁 Hero）。共用的容器與 keyframes 在 hero.css。
  * 桌機以 1280 細修；手機與平板直拿的版型寫在檔案尾端的兩個 media query。
+ * :hover 都包在 @media (hover: hover)：iOS Safari 觸控後 :hover 會一直套著，要點別處才取消；
+ * 和 Tailwind v4 的 hover: variant 做法一致。
  */
 
 /* ---------- 只有 B 用的動畫 ---------- */
@@ -357,8 +359,10 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.hero-b-credit a:hover {
-  color: #2f6aa0;
+@media (hover: hover) {
+  .hero-b-credit a:hover {
+    color: #2f6aa0;
+  }
 }
 .hero-b-credit a:focus-visible {
   outline: 1.5px solid #2f6aa0;
@@ -423,9 +427,11 @@
   background: #f8f4ec;
   box-shadow: inset 0 1px 2px rgb(60 40 30 / 0.35);
 }
-.hero-b-tag:hover {
-  translate: -4px 0;
-  box-shadow: 0 10px 18px -8px rgb(60 40 30 / 0.4);
+@media (hover: hover) {
+  .hero-b-tag:hover {
+    translate: -4px 0;
+    box-shadow: 0 10px 18px -8px rgb(60 40 30 / 0.4);
+  }
 }
 .hero-b-tag .hero-arrow {
   margin-left: auto;
@@ -445,8 +451,10 @@
   text-underline-offset: 8px;
   animation: hero-fade 0.7s ease 1.45s both;
 }
-.hero-b-cta:hover {
-  text-decoration-color: #2e2820;
+@media (hover: hover) {
+  .hero-b-cta:hover {
+    text-decoration-color: #2e2820;
+  }
 }
 
 /*
