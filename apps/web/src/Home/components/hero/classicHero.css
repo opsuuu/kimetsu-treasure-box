@@ -81,7 +81,7 @@
   animation: hero-fly-from-right 2.6s cubic-bezier(0.3, 0.6, 0.3, 1) both;
 }
 
-.hero-b :is(a):focus-visible {
+.hero-b a:focus-visible {
   outline: 2px solid #2e2820;
   outline-offset: 3px;
 }

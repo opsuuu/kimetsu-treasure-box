@@ -272,7 +272,6 @@ function GlassHero() {
 
   return (
     <section className='hero-root hero-d' aria-label='義忍圖鑑'>
-      <h2 className='sr-only'>GIYU × SHINOBU</h2>
       <KineticWord
         word='GIYU'
         image={GIYU_IMAGE}
