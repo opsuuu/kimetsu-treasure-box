@@ -47,10 +47,12 @@ export async function fetchAdminItems(
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
+  // categories.cover_item_id 也是指向 items 的 FK，兩表之間有兩條關聯：
+  // 從 items embed categories 要指定 items_category_id_fkey，否則 PostgREST 回 PGRST201
   const categoriesJoin =
     filters.categoryIds.length > 0
-      ? 'categories!inner(id, name_tw, key)'
-      : 'categories(id, name_tw, key)';
+      ? 'categories!items_category_id_fkey!inner(id, name_tw, key)'
+      : 'categories!items_category_id_fkey(id, name_tw, key)';
 
   const seriesJoin =
     filters.seriesIds.length > 0
@@ -334,7 +336,7 @@ export async function fetchReleaseDateGroups(): Promise<ReleaseDateGroup[]> {
   const { data, error } = await supabase
     .from('items')
     .select(
-      'id, name_jp, name_tw, image_cover_url, is_active, price, release_date, categories(name_tw), series(name_tw, name_jp), item_characters(characters(name, slug))',
+      'id, name_jp, name_tw, image_cover_url, is_active, price, release_date, categories!items_category_id_fkey(name_tw), series(name_tw, name_jp), item_characters(characters(name, slug))',
     )
     .order('release_date', { ascending: false, nullsFirst: false })
     .order('display_order', { ascending: true })

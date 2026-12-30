@@ -78,9 +78,14 @@ export const fetchItemsPage = async ({
   categoryKey?: string | null;
   cursor?: PageCursor | null;
 }): Promise<ItemsPage> => {
-  // categories!inner(*) 使用 INNER JOIN，確保 .eq() 能過濾 items 本身；
-  // 一般 categories(*) 是 LEFT JOIN，filter 只作用在 embed 資料，不過濾 parent rows
-  const categoriesJoin = categoryKey !== null ? 'categories!inner(*)' : 'categories(*)';
+  // categories.cover_item_id 也是指向 items 的 FK，兩表之間有兩條關聯：
+  // 從 items embed categories 要指定 items_category_id_fkey，否則 PostgREST 回 PGRST201
+  // !inner 使用 INNER JOIN，確保 .eq() 能過濾 items 本身；
+  // 不加 !inner 是 LEFT JOIN，filter 只作用在 embed 資料，不過濾 parent rows
+  const categoriesJoin =
+    categoryKey !== null
+      ? 'categories!items_category_id_fkey!inner(*)'
+      : 'categories!items_category_id_fkey(*)';
 
   let query = supabase
     .from('items')
@@ -151,7 +156,10 @@ export const fetchSearchPage = async ({
 }): Promise<ItemsPage> => {
   const baseQuery = supabase
     .from('items')
-    .select('*, item_characters(characters(*)), categories(*), series(*)', totalCountOption(cursor))
+    .select(
+      '*, item_characters(characters(*)), categories!items_category_id_fkey(*), series(*)',
+      totalCountOption(cursor),
+    )
     .eq('is_active', true)
     .order('release_date', { ascending: false, nullsFirst: false })
     .order('display_order', { ascending: true })
@@ -189,7 +197,7 @@ export const fetchItemBySlug = async (slug: string): Promise<ItemDetail | null> 
        item_characters(
          characters(*)
         ),
-        categories(*),
+        categories!items_category_id_fkey(*),
         series(*)
       `,
     )
